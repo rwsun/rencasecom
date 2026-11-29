@@ -1,0 +1,9 @@
+# Only the static page (index.html) is deployed; keep data, backend and tests off the public site.
+data/
+commission_engine/
+tests/
+config/
+demo/
+pyproject.toml
+requirements.txt
+README.md

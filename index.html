@@ -492,6 +492,17 @@ footer.site b{color:#fff}
 
 .hero .eyebrow{position:relative;z-index:1;font-size:1.05rem;font-weight:600;color:#d7d7d7;margin:0 0 .5rem;letter-spacing:.01em}
 @media (max-width:900px){.hero .eyebrow{font-size:.92rem;margin-bottom:.35rem}}
+
+/* ===== Narrower sidebar, icon + label side by side ===== */
+@media (min-width:901px){
+  .shell{grid-template-columns:176px minmax(0,1fr)}
+  .side{padding:1.1rem .6rem}
+  .side button{gap:.6rem;padding:.65rem .8rem;font-size:.95rem;flex-direction:row;white-space:nowrap}
+  .side .ico{width:1.2rem;font-size:1.05rem}
+  .side button[aria-selected="true"]::before{left:-.6rem}
+  .dlg{inset:0 0 0 176px;width:min(1100px,calc(100vw - 176px - 4rem))}
+  .dlg::backdrop{background:linear-gradient(to right,transparent 176px,rgba(10,10,10,.55) 176px)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -1022,9 +1033,10 @@ footer.site b{color:#fff}
   const ZCOL = { GREEN: "#6cbfe5", AMBER: "#f8c63d", RED: "#D82F2E" };
   // "How full" scale: emptier -> fuller, following the zone hues (light -> dark within each zone)
   const FULL_STEPS = [
-    { zone: "GREEN", bg: "#d6eef9", fg: "#111" }, { zone: "GREEN", bg: "#a3d7f0", fg: "#111" }, { zone: "GREEN", bg: "#6cbfe5", fg: "#111" },
-    { zone: "AMBER", bg: "#fbe199", fg: "#111" }, { zone: "AMBER", bg: "#f8c63d", fg: "#111" },
-    { zone: "RED", bg: "#D82F2E", fg: "#fff" }, { zone: "RED", bg: "#9e1f1e", fg: "#fff" },
+    // ramp of Air Canada red (#D82F2E): pale tint -> full brand red
+    { zone: "GREEN", bg: "#fdf0f0", fg: "#111" }, { zone: "GREEN", bg: "#f9d8d7", fg: "#111" }, { zone: "GREEN", bg: "#f3b8b7", fg: "#111" },
+    { zone: "AMBER", bg: "#ec9391", fg: "#111" }, { zone: "AMBER", bg: "#e46e6c", fg: "#111" },
+    { zone: "RED", bg: "#dd4b4a", fg: "#fff" }, { zone: "RED", bg: "#D82F2E", fg: "#fff" },
   ];
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

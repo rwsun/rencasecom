@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
-const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const engine = html.match(/<script id="engine">\n([\s\S]*?)\n<\/script>/)[1];
 const data = JSON.parse(html.match(/<script id="dataset" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const ctx = {}; vm.createContext(ctx); vm.runInContext(engine, ctx);
