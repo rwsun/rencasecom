@@ -509,6 +509,14 @@ footer.site b{color:#fff}
 .hero .eyebrow{font-size:.9rem;margin-bottom:.3rem}
 main{margin-top:-3.8rem}
 @media (max-width:900px){.hero{padding:1.3rem 1rem 4.6rem}.hero h1{font-size:1.5rem}.hero .eyebrow{font-size:.8rem}main{margin-top:-3.6rem}}
+
+/* Seat map: open seats in zone colour, sold seats grey */
+.plane .seat.sold{fill:#c4c3bd;stroke:#aeada7}
+.plane .seat.open{fill:#fff;stroke:#c9c8c2}
+.plane .seat.open.GREEN{fill:#6cbfe5;stroke:#3fa6d8}
+.plane .seat.open.AMBER{fill:#f8c63d;stroke:#d9a514}
+.plane .seat.open.RED{fill:#D82F2E;stroke:#b42524}
+#lgSold{background:#c4c3bd!important;border-color:#aeada7!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -598,7 +606,7 @@ main{margin-top:-3.8rem}
     <div class="seat-legend">
       <span><i class="sw" id="lgSold"></i>Seat sold</span>
       <span><svg width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#52514e"/><circle cx="8" cy="8" r="3" fill="#fff"/></svg>Sold by an agent</span>
-      <span><i class="sw" style="border-color:#c9c8c2;background:#fff"></i>Still for sale</span>
+      <span><i class="sw" id="lgOpen"></i>Still for sale</span>
     </div>
     <div class="earnbox">
       <div class="main"><div class="lab">Agent Commission per ticket</div><div class="val" id="dEarn">—</div><div class="lab" id="dEarnNote"></div></div>
@@ -1422,12 +1430,12 @@ main{margin-top:-3.8rem}
     const comm = Math.min(sold, Math.max(0, Math.round(f.comm)));
     seatEls.forEach((s, i) => {
       const isSold = seatRank[i] < sold;
-      s.r.setAttribute("class", isSold ? `seat sold ${f.zone}` : "seat empty");
+      s.r.setAttribute("class", isSold ? "seat sold" : `seat open ${f.zone}`);
       const isComm = seatRank[i] < comm;
       s.d.setAttribute("opacity", isComm ? "1" : "0");
-      s.d.style.fill = f.zone === "AMBER" ? "#111" : "#fff";
+      s.d.style.fill = "#111";
     });
-    const lg = $("lgSold");
+    const lg = $("lgOpen");
     lg.style.background = ZCOL[f.zone]; lg.style.borderColor = ZCOL[f.zone];
     tween($("dEarn"), fare * f.rate, (v) => money(v, { dp: 2 }));
     const diff = fare * (f.rate - state.p.flatRate);
