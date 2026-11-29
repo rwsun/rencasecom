@@ -26,6 +26,7 @@ def build_flight_days(rows: pd.DataFrame, capacity: int) -> pd.DataFrame:
     total_revenue, comm_tickets, comm_revenue, noncomm_tickets, noncomm_revenue,
     lf, available_seats.
     """
+    rows = rows.astype({"tickets": float, "revenue": float})
     piv = rows.pivot_table(index=FD_KEYS, columns="sale_type", values=["tickets", "revenue"],
                            aggfunc="sum", fill_value=0.0)
     fd = pd.DataFrame(index=piv.index)

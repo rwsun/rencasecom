@@ -31,9 +31,11 @@ def read_raw(source: str | Path | BinaryIO | bytes, sheet: str = DEFAULT_SHEET,
     name = str(source) if isinstance(source, (str, Path)) else (filename or "")
     if name.lower().endswith((".csv", ".txt")):
         return pd.read_csv(source)
-    xls = pd.ExcelFile(source)
-    use = sheet if sheet in xls.sheet_names else xls.sheet_names[0]
-    return xls.parse(use)
+    with pd.ExcelFile(source) as xls:
+        use = sheet if sheet in xls.sheet_names else xls.sheet_names[0]
+    if hasattr(source, "seek"):
+        source.seek(0)
+    return pd.read_excel(source, sheet_name=use)
 
 
 def load_data(source: str | Path | BinaryIO | bytes, sheet: str = DEFAULT_SHEET,

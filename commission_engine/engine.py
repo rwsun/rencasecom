@@ -121,8 +121,8 @@ def build_assumptions(config: EngineConfig) -> list[str]:
         f"Cannibalisation share: {fin.cannibalisation_share:.0%}. Displaced tickets earn tiered commission "
         "but bring no new revenue or variable cost; the commission they would have earned on their "
         "original flight is not credited back.",
-        "Incremental tickets do not change a flight's zone" if not fin.reclassify_after_uplift
-        else "Incremental tickets are added to LF and flights are re-zoned",
+        "Incremental tickets do not change a flight's zone." if not fin.reclassify_after_uplift
+        else "Incremental tickets are added to LF and flights are re-zoned.",
         "Zero behaviour change baseline: existing bookings are re-priced under the tiered model with no "
         "volume response.",
         "Cost test: commission per incremental ticket (rate x fare) < (1 - cannibalisation) x "
