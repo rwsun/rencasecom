@@ -517,6 +517,7 @@ main{margin-top:-3.8rem}
 .plane .seat.open.AMBER{fill:#f8c63d;stroke:#d9a514}
 .plane .seat.open.RED{fill:#D82F2E;stroke:#b42524}
 #lgSold{background:#c4c3bd!important;border-color:#aeada7!important}
+.plane .seat.sold.agent{fill:#000;stroke:#000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -589,7 +590,7 @@ main{margin-top:-3.8rem}
     </div>
   </div>
   <div class="fbottom">
-    <span>© 2026 Air Canada</span>
+    <span>© 2026 Project Altitude · Case competition concept, not affiliated with Air Canada</span>
     <nav aria-label="Legal"><span>Terms of use</span><span>Privacy policy</span><span>General Conditions of Carriage &amp; Tariffs</span><span>Cookie and tracking technologies policy</span></nav>
   </div>
 </footer>
@@ -605,8 +606,8 @@ main{margin-top:-3.8rem}
     <svg class="plane" id="plane" viewBox="0 0 1200 280" role="img" aria-labelledby="dLine"></svg>
     <div class="seat-legend">
       <span><i class="sw" id="lgSold"></i>Seat sold</span>
-      <span><svg width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#52514e"/><circle cx="8" cy="8" r="3" fill="#fff"/></svg>Sold by an agent</span>
-      <span><i class="sw" id="lgOpen"></i>Still for sale</span>
+      <span><i class="sw" style="background:#000;border-color:#000"></i>Sold by an agent</span>
+      <span><i class="sw" id="lgOpen"></i>Sale</span>
     </div>
     <div class="earnbox">
       <div class="main"><div class="lab">Agent Commission per ticket</div><div class="val" id="dEarn">—</div><div class="lab" id="dEarnNote"></div></div>
@@ -1432,8 +1433,8 @@ main{margin-top:-3.8rem}
       const isSold = seatRank[i] < sold;
       s.r.setAttribute("class", isSold ? "seat sold" : `seat open ${f.zone}`);
       const isComm = seatRank[i] < comm;
-      s.d.setAttribute("opacity", isComm ? "1" : "0");
-      s.d.style.fill = "#111";
+      if (isComm) s.r.setAttribute("class", "seat sold agent");   // agent-sold: solid black
+      s.d.setAttribute("opacity", "0");
     });
     const lg = $("lgOpen");
     lg.style.background = ZCOL[f.zone]; lg.style.borderColor = ZCOL[f.zone];
