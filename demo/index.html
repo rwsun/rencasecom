@@ -3,105 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Commission: Green / Amber / Red</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath fill=%27%23D82F2E%27 d=%27M50 4 58 20 66 15 62 40 74 27 77 34 90 31 85 46 92 50 70 68 73 76 52 73 53 96 47 96 48 73 27 76 30 68 8 50 15 46 10 31 23 34 26 27 38 40 34 15 42 20Z%27/%3E%3C/svg%3E">
+<title>Agent Portal</title>
 <style>
 :root{
   --page:#f4f4f1; --card:#ffffff; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#6f6e68; --line:#e4e3df; --line2:#d3d2cc;
   --green:#0ca30c; --amber:#fab219; --red:#d03b3b;
   --green-t:#e5f5e5; --amber-t:#fff1cc; --red-t:#fbe4e4;
   --green-ink:#0a6b0a; --amber-ink:#7a5200; --red-ink:#a32222;
-  --current:#8a8984; --tiered:#2a78d6; --pos:#2a78d6; --neg:#d03b3b;
+  --current:#8a8984; --tiered:#2a78d6; --pos:#2a78d6; --neg:#d03b3b; --nav:#1d2b3a;
   --focus:#2a78d6; --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
   --t:.45s cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
 html{font-size:17px}
 @media (min-width:1600px){html{font-size:18px}}
-body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.35;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Lucida Sans","Lucida Sans Unicode","Lucida Grande",sans-serif;line-height:1.35;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .num{font-variant-numeric:tabular-nums}
 
-/* Header */
-header{display:flex;align-items:center;gap:1rem;padding:.75rem 1.5rem;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+/* Header: agency portal bar */
+header{display:flex;align-items:center;gap:.9rem;padding:.7rem 1.5rem;background:var(--nav);color:#fff;position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:.7rem;margin-right:auto}
 .brand .dots{display:flex;gap:4px}
 .brand .dots i{width:12px;height:12px;border-radius:50%;display:block}
-.brand h1{font-size:1.3rem;margin:0;font-weight:700;letter-spacing:-.01em}
-.brand small{display:block;color:var(--ink2);font-size:.8rem;font-weight:400}
-.btn{border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:.5rem .95rem;cursor:pointer;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
-.btn:hover{background:#f2f2ef}
-.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-.btn.primary:hover{background:#2a2a28}
-.chip-data{font-size:.8rem;color:var(--ink2);border:1px dashed var(--line2);border-radius:999px;padding:.3rem .75rem;max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand h1{font-size:1.3rem;margin:0;font-weight:700}
+.brand small{display:block;color:#c3cad3;font-size:.8rem;font-weight:400}
+.partner{display:flex;align-items:center;gap:.55rem;font-size:.75rem;color:#c3cad3;letter-spacing:.06em}
+.logo{background:#fff;border-radius:9px;height:2.5rem;padding:0 .8rem;display:flex;align-items:center;color:#d8222a;font-weight:800;letter-spacing:.14em;font-size:.95rem}
+.logo img{height:1.7rem;width:auto;display:block}
+.who{font-size:.85rem;color:#c3cad3;display:flex;align-items:center;gap:.5rem}
+.who .av{width:2rem;height:2rem;border-radius:50%;background:#3a4b5e;display:grid;place-items:center;font-weight:700;color:#fff;font-size:.8rem}
+.btn{border:1px solid #4a5b6e;background:transparent;color:#fff;border-radius:10px;padding:.5rem .95rem;cursor:pointer;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.btn:hover{background:#2a3b4e}
+.btn.primary{background:#fff;color:var(--nav);border-color:#fff}
+.btn.primary:hover{background:#e9edf2}
+.btn.light{border-color:var(--line2);color:var(--ink);background:var(--card)}
+.btn.light:hover{background:#f2f2ef}
 
-/* Story bar (presenter mode) */
+/* Story bar */
 #story{display:none;background:var(--ink);color:#fff;padding:1rem 1.5rem;gap:1.25rem;align-items:center}
 body.presenting #story{display:flex}
+body.presenting[data-step="1"] .zone-tiles{display:none}
 #story .steps{display:flex;gap:.4rem}
 #story .steps button{width:2.2rem;height:2.2rem;border-radius:50%;border:2px solid #6f6e68;background:transparent;color:#fff;font-weight:700;cursor:pointer}
 #story .steps button[aria-current="step"]{background:#fff;color:var(--ink);border-color:#fff}
 #story .text{flex:1;min-width:0}
-#story .kicker{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#c3c2b7}
+#story .kicker{font-size:.8rem;letter-spacing:.08em;color:#c3c2b7}
 #story h2{margin:.1rem 0 .15rem;font-size:1.65rem;line-height:1.15}
 #story p{margin:0;font-size:1.05rem;color:#e6e5df}
 #story p b{color:#fff}
-#story .btn{background:transparent;color:#fff;border-color:#6f6e68}
-#story .btn:hover{background:#2a2a28}
+#story .btn{border-color:#6f6e68}
 
-/* Layout */
-.layout{display:grid;grid-template-columns:350px minmax(0,1fr);gap:1.25rem;padding:1.25rem 1.5rem 0;align-items:start}
-body.hide-controls .layout{grid-template-columns:minmax(0,1fr)}
-body.hide-controls #controls{display:none}
+main{padding:1.25rem 1.5rem 0;max-width:1880px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.25rem}
-.card h3{margin:0 0 .2rem;font-size:1.1rem}
-.card .sub{margin:0 0 .9rem;color:var(--ink2);font-size:.88rem}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.card h3{margin:0 0 .2rem;font-size:1.15rem}
+.sub{margin:0 0 .9rem;color:var(--ink2);font-size:.9rem}
 .stack{display:flex;flex-direction:column;gap:1.25rem}
-
-/* Controls */
-#controls{position:sticky;top:5.2rem;max-height:calc(100vh - 6.5rem);overflow:auto}
-#controls h3{display:flex;justify-content:space-between;align-items:center}
-.ctl-group{border-top:1px solid var(--line);padding-top:.8rem;margin-top:.8rem}
-.ctl-group h4{margin:0 0 .5rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
-.ctl{display:grid;grid-template-columns:1fr 5.2rem;gap:.15rem .6rem;align-items:center;margin-bottom:.6rem}
-.ctl label{grid-column:1/-1;font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:.4rem}
-.ctl input[type=range]{width:100%;accent-color:var(--ink);height:1.4rem}
-.ctl .numbox{display:flex;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:0 .4rem;background:#fff}
-.ctl .numbox input{width:100%;border:0;padding:.3rem 0;text-align:right;background:transparent;font-variant-numeric:tabular-nums}
-.ctl .numbox input:focus{outline:none}
-.ctl .numbox:focus-within{outline:3px solid var(--focus);outline-offset:1px}
-.ctl .numbox span{color:var(--muted);font-size:.85rem;padding-left:.15rem}
-.seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
-.seg button{flex:1;border:0;background:#fff;padding:.45rem .4rem;cursor:pointer;font-size:.85rem;font-weight:600}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1.25rem;align-items:start}
 
 /* Zone visuals */
 .zi{display:inline-block;font-style:normal;line-height:1}
-.z-GREEN .zi,.zi.GREEN{color:var(--green)} .z-AMBER .zi,.zi.AMBER{color:#d99400} .z-RED .zi,.zi.RED{color:var(--red)}
-.badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.25rem .7rem;font-weight:700;font-size:.85rem;white-space:nowrap;border:1px solid transparent}
+.zi.GREEN{color:var(--green)} .zi.AMBER{color:#d99400} .zi.RED{color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.28rem .75rem;font-weight:700;font-size:.88rem;white-space:nowrap;border:1px solid transparent}
 .badge.GREEN{background:var(--green-t);color:var(--green-ink);border-color:#bfe6bf}
 .badge.AMBER{background:var(--amber-t);color:var(--amber-ink);border-color:#f5d98a}
 .badge.RED{background:var(--red-t);color:var(--red-ink);border-color:#f0bcbc}
-.badge .zi{font-size:.85em}
 .badge.GREEN .zi{color:var(--green)} .badge.AMBER .zi{color:#d99400} .badge.RED .zi{color:var(--red)}
 
 /* Tabs */
-.tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
-.tabs button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:.5rem 1.1rem;font-weight:700;cursor:pointer;font-size:.95rem}
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem}
+.tabs button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:.55rem 1.2rem;font-weight:700;cursor:pointer;font-size:1rem}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tabs .k{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;background:rgba(127,127,127,.18);font-size:.75rem;margin-right:.35rem}
+body.presenting[data-step="4"] .tabs{display:none}
 [role=tabpanel][hidden]{display:none}
 
 /* Heat map */
 .hm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
 .legend{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:.4rem .8rem;cursor:pointer;font-size:.85rem;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .lf-legend{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--ink2)}
 .lf-legend .ramp{display:flex;border-radius:6px;overflow:hidden}
 .lf-legend .ramp i{width:26px;height:14px;display:block}
-.proxy-note{font-size:.82rem;color:var(--ink2);background:#f2f2ef;border-radius:8px;padding:.35rem .6rem;display:inline-flex;gap:.4rem;align-items:center}
-.heatmap{display:grid;gap:3px;margin-top:.9rem;overflow-x:auto;padding:3px}
+.proxy-note{font-size:.8rem;color:var(--ink2);margin-top:.2rem}
+.heatmap{display:grid;gap:3px;margin-top:.8rem;overflow-x:auto;padding:3px}
 .hm-corner,.hm-col,.hm-rowh{font-size:.78rem;color:var(--ink2);display:flex;align-items:center;justify-content:center}
 .hm-col{flex-direction:column;line-height:1.1;padding-bottom:.2rem}
 .hm-col b{font-size:.92rem;color:var(--ink)}
@@ -110,7 +99,7 @@ body.hide-controls #controls{display:none}
 .cell{height:4.1rem;border-radius:8px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;cursor:pointer;position:relative;
   transition:background-color var(--t),color var(--t),transform .15s ease,box-shadow .15s ease;font-variant-numeric:tabular-nums;padding:0}
 .cell .zi{font-size:.7rem}
-.cell .v{font-size:.95rem;font-weight:800;letter-spacing:-.02em}
+.cell .v{font-size:.9rem;font-weight:800;letter-spacing:-.02em}
 .cell:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .cell[aria-selected="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink);z-index:2}
 .cell.mode-zone.GREEN{background:var(--green);color:#fff} .cell.mode-zone.GREEN .zi{color:#fff}
@@ -126,311 +115,484 @@ body.hide-controls #controls{display:none}
 .ztile .t2{font-size:.85rem;color:var(--ink2)}
 
 /* Tooltip */
-#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:.65rem .8rem;font-size:.85rem;min-width:15rem;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:.65rem .8rem;font-size:.88rem;min-width:15rem;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
 #tip.show{opacity:1}
 #tip .h{font-weight:800;font-size:.95rem;margin-bottom:.35rem}
 #tip table{border-collapse:collapse;width:100%}
 #tip td{padding:.08rem 0;vertical-align:top}
 #tip td+td{text-align:right;padding-left:.8rem;font-variant-numeric:tabular-nums;font-weight:600}
 
-/* Seat detail */
-.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
-.detail-line{font-size:1.45rem;font-weight:800;margin:.2rem 0 .6rem;letter-spacing:-.01em}
-.plane{width:100%;max-width:1150px;height:auto;display:block;margin:0 auto}
+/* Departure list */
+.desk{padding:0;overflow:hidden}
+.desk-top{padding:.9rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.desk-top h3{margin:0}
+.desk-top label{font-size:.85rem;display:flex;gap:.5rem;align-items:center;color:var(--ink2)}
+.desk-top select{border-radius:8px;border:1px solid var(--line2);padding:.3rem .5rem;background:#fff}
+.frow{display:grid;grid-template-columns:7rem 1fr auto;gap:.4rem 1rem;align-items:center;padding:.75rem 1.1rem;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0}
+.frow:first-child{border-top:0}
+.frow:hover{background:#f7f7f4}
+.frow[aria-pressed="true"]{background:#eef4fc;box-shadow:inset 4px 0 0 var(--tiered)}
+.frow .f b{font-size:1.05rem;display:block} .frow .f small{color:var(--ink2)}
+.fill{height:9px;background:#ecebe7;border-radius:5px;overflow:hidden}
+.fill i{display:block;height:100%;border-radius:5px;transition:width var(--t)}
+.fill-l{font-size:.8rem;color:var(--ink2);margin-top:.25rem}
+.frow .earn{text-align:right;grid-row:span 1}
+.frow .earn b{font-size:1.15rem;display:block;font-variant-numeric:tabular-nums}
+.frow .earn small{color:var(--ink2);font-size:.78rem}
+.frow .bd{grid-column:2/4;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+
+/* Selected flight */
+.detail-line{font-size:1.4rem;font-weight:800;margin:.15rem 0 .4rem;letter-spacing:-.01em}
+.plane{width:100%;height:auto;display:block}
 .plane .seat{transition:fill var(--t),stroke var(--t)}
 .plane .seat.empty{fill:#fff;stroke:#c9c8c2}
 .plane .seat.sold.GREEN{fill:var(--green);stroke:var(--green)} .plane .seat.sold.AMBER{fill:var(--amber);stroke:#d99400} .plane .seat.sold.RED{fill:var(--red);stroke:var(--red)}
-.plane .dot{fill:#fff;transition:opacity var(--t)}
-.seat-legend{display:flex;gap:1.1rem;font-size:.82rem;color:var(--ink2);margin:.3rem 0 .8rem;flex-wrap:wrap}
+.plane .dot{transition:opacity var(--t)}
+.seat-legend{display:flex;gap:1.1rem;font-size:.82rem;color:var(--ink2);margin:.2rem 0 .9rem;flex-wrap:wrap}
 .seat-legend span{display:inline-flex;align-items:center;gap:.35rem}
 .sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
-.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
-.kv div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem}
-.kv dt{font-size:.78rem;color:var(--ink2);margin:0}
-.kv dd{margin:.1rem 0 0;font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
-.kv dd small{font-size:.8rem;font-weight:600;color:var(--ink2)}
+.earnbox{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:.8rem}
+.earnbox div{border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:var(--surface)}
+.earnbox .lab{font-size:.8rem;color:var(--ink2)}
+.earnbox .val{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.earnbox .main{background:#eef4fc;border-color:#c9dcf4}
+.earnbox .main .val{color:#174f93}
 
-/* Money */
-.money-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.25rem}
-.mcard{border-radius:var(--radius);padding:1.2rem 1.4rem;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
-.mcard.cur{border-top:6px solid var(--current)}
-.mcard.new{border-top:6px solid var(--tiered)}
-.mcard h3{margin:0;font-size:1.15rem;display:flex;gap:.5rem;align-items:center}
-.mcard .label{font-size:.85rem;color:var(--ink2);margin-top:.9rem}
-.mcard .hero{font-size:2.8rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
-.mcard .row{display:flex;justify-content:space-between;gap:1rem;padding:.42rem 0;border-bottom:1px solid var(--line);font-size:.98rem}
-.mcard .row b{font-variant-numeric:tabular-nums}
-.mcard .row:last-child{border-bottom:0}
-.net-pos{color:var(--pos)} .net-neg{color:var(--neg)}
-.test{display:inline-flex;align-items:center;gap:.5rem;border-radius:10px;padding:.45rem .8rem;font-weight:800;font-size:1rem}
+/* Earnings */
+.mixpick{display:flex;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 1rem}
+.mixpick button{border:2px solid var(--line2);background:#fff;border-radius:12px;padding:.6rem .9rem;cursor:pointer;text-align:left;min-width:13rem}
+.mixpick button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.mixpick b{display:block;font-size:1rem}
+.mixpick small{color:var(--ink2);font-size:.8rem}
+.mixbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:.35rem 0 .2rem}
+.mixbar i{display:block;height:100%;transition:width var(--t)}
+.sales{display:flex;align-items:center;gap:.6rem;font-size:.95rem;font-weight:600}
+.sales .box{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:0 .6rem;background:#fff}
+.sales input{border:0;width:8rem;padding:.45rem 0;text-align:right;font-variant-numeric:tabular-nums}
+.sales input:focus{outline:none}
+.sales .box:focus-within{outline:3px solid var(--focus)}
+.vs{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:1rem;margin-top:1.1rem}
+.vs > div{border-radius:var(--radius);padding:1rem 1.2rem;border:1px solid var(--line);background:var(--surface)}
+.vs .lab{font-size:.9rem;color:var(--ink2);font-weight:600}
+.vs .val{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.vs .cur{border-top:6px solid var(--current)}
+.vs .new{border-top:6px solid var(--tiered)}
+.vs .chg.win{background:#eef4fc;border-color:#c9dcf4} .vs .chg.win .val{color:#174f93}
+.vs .chg.lose{background:var(--red-t);border-color:#f0bcbc} .vs .chg.lose .val{color:var(--red-ink)}
+.tips{margin:1rem 0 0;padding:0;list-style:none;display:grid;gap:.5rem}
+.tips li{display:flex;gap:.6rem;align-items:baseline;font-size:1rem}
+.tips li b{font-variant-numeric:tabular-nums}
+.who3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.who3 .a{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--surface)}
+.who3 .a .n{font-weight:800}
+.who3 .a .chg{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.who3 .a .pct{font-size:.88rem;font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.rule{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:var(--surface)}
+.rule .ic{font-size:1.5rem}
+.rule b{display:block;margin:.3rem 0 .2rem;font-size:1rem}
+.rule span{font-size:.9rem;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+
+/* Airline slide */
+.air{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:1.25rem}
+.air .box{border-radius:var(--radius);padding:1.2rem 1.4rem;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.air .lab{font-size:.95rem;color:var(--ink2);font-weight:600}
+.air .val{font-size:3rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
+.air .cur{border-top:6px solid var(--current)} .air .new{border-top:6px solid var(--tiered)}
+.air .net{background:#eef4fc;border-color:#c9dcf4} .air .net .val{color:#174f93}
+.air .net.neg{background:var(--red-t);border-color:#f0bcbc} .air .net.neg .val{color:var(--red-ink)}
+.air small{display:block;color:var(--ink2);font-size:.9rem;margin-top:.3rem}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:1.25rem}
+.fact{border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;background:var(--card);box-shadow:var(--shadow)}
+.fact .t{font-size:.85rem;letter-spacing:.06em;color:var(--ink2);font-weight:700}
+.fact .b{font-size:1.5rem;font-weight:800;margin:.25rem 0}
+.fact p{margin:0;color:var(--ink2);font-size:.92rem}
+.test{display:inline-flex;align-items:center;gap:.5rem;border-radius:10px;padding:.3rem .7rem;font-weight:800}
 .test.pass{background:#e3eefb;color:#174f93;border:1px solid #b9d3f3}
 .test.fail{background:var(--red-t);color:var(--red-ink);border:1px solid #f0bcbc}
-.test.na{background:#f2f2ef;color:var(--ink2);border:1px solid var(--line2)}
-.note{font-size:.84rem;color:var(--ink2);margin:.5rem 0 0}
-.chart-legend{display:flex;gap:1rem;font-size:.85rem;color:var(--ink2);margin-bottom:.6rem}
-.chart-legend span{display:inline-flex;align-items:center;gap:.35rem}
-.chart-legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 
-/* Bar chart (HTML) */
-.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;height:230px;align-items:end;border-bottom:1px solid var(--line2);padding:0 .5rem}
-.bars .grp{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%}
-.bars .bar{width:42%;max-width:64px;border-radius:5px 5px 0 0;position:relative;transition:height var(--t);min-height:1px}
-.bars .bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.8rem;font-weight:700;white-space:nowrap;padding-bottom:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.bars-x{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;padding:.4rem .5rem 0;text-align:center;font-size:.85rem;font-weight:700}
-
-/* Waterfall */
-.wf{position:relative;height:250px;border-bottom:1px solid var(--line2);margin:1.4rem .3rem 0}
-.wf .zero{position:absolute;left:0;right:0;border-top:1.5px solid var(--ink2);transition:top var(--t)}
-.wf .wb{position:absolute;border-radius:5px;transition:top var(--t),height var(--t);min-height:2px}
-.wf .wv{position:absolute;font-size:.8rem;font-weight:800;text-align:center;transform:translateX(-50%);white-space:nowrap;transition:top var(--t);font-variant-numeric:tabular-nums}
-.wf-x{display:grid;grid-template-columns:repeat(5,1fr);font-size:.78rem;color:var(--ink2);text-align:center;gap:.3rem;padding-top:.45rem;line-height:1.2}
-
-/* Sensitivity */
-table.sens{border-collapse:separate;border-spacing:4px;width:100%;font-variant-numeric:tabular-nums}
-table.sens th{font-size:.82rem;color:var(--ink2);font-weight:700;padding:.2rem .4rem}
-table.sens th[scope=row]{text-align:right;white-space:nowrap}
-table.sens td{text-align:center;border-radius:8px;padding:.7rem .4rem;font-weight:800;font-size:1.05rem;transition:background-color var(--t)}
-table.sens td.mine{outline:3px solid var(--ink);outline-offset:-3px}
-
-/* Agency */
-.desk{border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
-.desk-top{background:#1d2b3a;color:#fff;padding:.8rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-.desk-top b{font-size:1.05rem}
-.desk-top label{font-size:.85rem;display:flex;gap:.5rem;align-items:center}
-.desk-top select{border-radius:8px;border:0;padding:.3rem .5rem;color:var(--ink)}
-.flight-row{display:grid;grid-template-columns:7.5rem 1fr 11rem 12.5rem 9.5rem;gap:1rem;align-items:center;padding:.8rem 1.1rem;border-top:1px solid var(--line)}
-.flight-row:first-of-type{border-top:0}
-.fr-f b{font-size:1.1rem;display:block} .fr-f small{color:var(--ink2)}
-.fill{height:10px;background:#ecebe7;border-radius:5px;overflow:hidden}
-.fill i{display:block;height:100%;border-radius:5px;transition:width var(--t)}
-.fill-l{font-size:.8rem;color:var(--ink2);margin-top:.25rem}
-.earn{text-align:right} .earn b{font-size:1.15rem;display:block;font-variant-numeric:tabular-nums} .earn small{color:var(--ink2);font-size:.78rem}
-.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
-.arch .a{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--surface)}
-.arch .a .n{font-weight:800}
-.arch .a .mix{font-size:.78rem;color:var(--ink2);margin:.15rem 0 .5rem}
-.arch .a .chg{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
-.arch .a .pct{font-size:.88rem;font-weight:700}
-.mixbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:.3rem 0 .4rem}
-.mixbar i{display:block;height:100%;transition:width var(--t)}
-.cliff{display:flex;gap:.9rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line)}
-.cliff:first-of-type{border-top:0}
-.cliff .ic{font-size:1.4rem;line-height:1}
-.cliff b.amt{font-variant-numeric:tabular-nums}
-.flag{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:.1rem .45rem;margin-left:.35rem;vertical-align:middle}
-.flag.on{background:var(--amber-t);color:var(--amber-ink)} .flag.off{background:#eef3ee;color:var(--green-ink)}
-
-/* Pilot */
-.pilot-top{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:stretch}
-.grpbox{border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:var(--surface)}
-.grpbox .t{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);font-weight:700}
-.grpbox .f{font-size:1.2rem;font-weight:800}
-.dur{border-radius:12px;padding:.7rem 1.1rem;background:var(--ink);color:#fff;text-align:center;min-width:11rem}
-.dur .w{font-size:2.2rem;font-weight:800;line-height:1.05}
-.dur small{color:#d6d5cf;font-size:.78rem}
-table.kpi{width:100%;border-collapse:collapse;margin-top:.9rem;font-variant-numeric:tabular-nums}
-table.kpi th,table.kpi td{padding:.45rem .5rem;border-bottom:1px solid var(--line);text-align:right;font-size:.95rem}
-table.kpi th:first-child,table.kpi td:first-child{text-align:left}
-table.kpi thead th{font-size:.8rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
-
-/* Footer */
-footer{margin:1.25rem 1.5rem 1.5rem;padding:.7rem 1rem;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.85rem;color:var(--ink2);display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center}
+/* Footer, overlay, toast */
+footer{margin:1.25rem 1.5rem 1.5rem;padding:.6rem 1rem;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.82rem;color:var(--ink2);display:flex;gap:1.1rem;flex-wrap:wrap;align-items:center}
 footer b{color:var(--ink)}
 footer .ok{color:var(--green-ink);font-weight:800} footer .bad{color:var(--red-ink);font-weight:800}
-
-/* Drop overlay & toast */
+footer button{border:0;background:none;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:.82rem;padding:0}
 #drop{position:fixed;inset:0;background:rgba(11,11,11,.72);z-index:100;display:none;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:800;border:6px dashed #fff}
 body.dragging #drop{display:flex}
-#toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(150%);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:12px;z-index:120;transition:transform .3s ease;font-weight:600;max-width:90vw}
-#toast.show{transform:translateX(-50%) translateY(0)}
+#toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(150%);opacity:0;visibility:hidden;background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:12px;z-index:120;transition:transform .3s ease,opacity .3s;font-weight:600;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 #toast.err{background:var(--red-ink)}
-.kbd{display:inline-block;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 .35rem;font-size:.78rem;background:#fff;color:var(--ink2)}
 
-@media (max-width:1200px){.layout{grid-template-columns:1fr}#controls{position:static;max-height:none}.money-cards,.grid2{grid-template-columns:1fr}.flight-row{grid-template-columns:6rem 1fr 9rem;}.flight-row .earn,.flight-row .fill-wrap{grid-column:auto}}
+@media (max-width:1200px){.split,.grid2,.air,.facts,.vs{grid-template-columns:1fr}.who3,.rules{grid-template-columns:1fr}}
+
+/* ===== Airline-style brand layer ===== */
+:root{--page:#f1f1f3;--ac-red:#d8222a;--ac-blue:#1b62b8;--ac-blue-d:#154f96;--black:#000;--side:#0b0b0b;--tiered:#1b62b8;--pos:#1b62b8;--focus:#1b62b8;--radius:18px}
+body{background:var(--page)}
+.topbar{background:var(--black);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;position:sticky;top:0;z-index:30;border-bottom:1px solid #1e1e1e}
+.topbar .brand{display:flex;align-items:center;gap:1rem;margin:0}
+.logo{background:none;height:auto;padding:0;color:#fff;font-weight:600;letter-spacing:.24em;font-size:1.35rem;text-transform:uppercase}
+.logo img{height:2rem}
+.leaf{width:2.1rem;height:2.1rem;display:block;flex:none;margin-right:-.35rem}
+.portal{font-weight:700;font-size:1.05rem;padding-left:1rem;border-left:1px solid #3a3a3a}
+.concept{font-size:.72rem;letter-spacing:.08em;color:#bdbdbd;border:1px solid #444;border-radius:999px;padding:.15rem .55rem}
+.top-right{display:flex;align-items:center;gap:1.4rem}
+.who{color:#fff;font-weight:600;font-size:.95rem}
+.who .av{background:#2b2b2b}
+.link{background:none;border:0;color:#fff;font-weight:700;cursor:pointer;font-size:.98rem;padding:.3rem 0}
+.link:hover{text-decoration:underline}
+.pill{border-radius:999px;border:0;padding:.65rem 1.4rem;font-weight:700;cursor:pointer;font-size:.98rem}
+.pill.white{background:#fff;color:var(--ac-blue)}
+.pill.white:hover{background:#e8eef7}
+.pill.blue{background:var(--ac-blue);color:#fff}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 4rem)}
+.side{background:var(--side);color:#fff;padding:1.4rem .9rem;position:sticky;top:4rem;height:calc(100vh - 4rem);display:flex;flex-direction:column;gap:.25rem;border-right:1px solid #1e1e1e}
+.side [role=tablist]{display:flex;flex-direction:column;gap:.25rem}
+.side button{display:flex;align-items:center;gap:.85rem;width:100%;background:none;border:0;color:#fff;font-weight:700;font-size:1.05rem;padding:.8rem 1rem;border-radius:999px;cursor:pointer;text-align:left;position:relative}
+.side button:hover{background:#1c1c1c}
+.side button[aria-selected="true"]{background:#1f1f1f;color:var(--ac-red)}
+.side button[aria-selected="true"]::before{content:"";position:absolute;left:-.9rem;top:.35rem;bottom:.35rem;width:4px;background:var(--ac-red);border-radius:0 3px 3px 0}
+.side .ico{width:1.5rem;text-align:center;font-size:1.15rem}
+.side hr{border:0;border-top:1px solid #2a2a2a;margin:.9rem .4rem;width:auto}
+.side-foot{margin-top:auto;font-size:.82rem;color:#bdbdbd;padding:.6rem 1rem;border-top:1px solid #2a2a2a}
+.side-foot .zi.AMBER{color:var(--amber)}
+.content{min-width:0}
+.hero{background-color:#000;color:#fff;padding:3rem 2.5rem 7rem;position:relative;overflow:hidden;
+  background-image:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 58px),repeating-linear-gradient(90deg,transparent 0 38px,#262626 38px 46px)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.92) 35%,rgba(0,0,0,.35) 100%)}
+.hero h1,.hero p{position:relative;z-index:1}
+.hero h1{margin:0;font-size:3rem;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.hero p{margin:.6rem 0 0;font-size:1.15rem;color:#d7d7d7;max-width:60rem}
+main{padding:0 2.5rem;max-width:none;margin-top:-5rem;position:relative;z-index:2}
+.card,.air .box,.fact{border-radius:var(--radius);border:0;box-shadow:0 2px 6px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.06)}
+.card h3{font-size:1.25rem;font-weight:800}
+#story{background:#111;border-bottom:3px solid var(--ac-red)}
+#story .steps button[aria-current="step"]{background:var(--ac-red);border-color:var(--ac-red);color:#fff}
+#story .btn{border-radius:999px}
+body.presenting .shell{grid-template-columns:minmax(0,1fr)}
+body.presenting .side{display:none}
+body.presenting .hero{padding:2rem 2.5rem 6rem}
+body.presenting .hero h1{font-size:2.4rem}
+footer{margin:1.5rem 2.5rem 2rem;border:0;border-radius:14px}
+footer button{color:var(--ac-blue)}
+.frow[aria-pressed="true"]{background:#eaf1fb;box-shadow:inset 4px 0 0 var(--ac-blue)}
+.earnbox .main,.vs .chg.win,.air .net{background:#eaf1fb;border-color:#c6d8f1}
+.earnbox .main .val,.vs .chg.win .val,.air .net .val{color:var(--ac-blue-d)}
+.mixpick button{border-radius:14px}
+.mixpick button[aria-pressed="true"]{border-color:var(--ac-blue);box-shadow:0 0 0 2px var(--ac-blue) inset}
+.seg{border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--ac-blue)}
+.desk-top select,.sales .box{border-radius:999px}
+.sales .box{padding:0 .9rem}
+@media (max-width:1200px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side [role=tablist]{flex-direction:row}.side-foot,.side hr{display:none}}
+
+/* ===== Muted brand palette: brand red #D82F2E + black, muted teal-green and ochre ===== */
+:root{--green:#16866b;--amber:#d9a03f;--red:#D82F2E;--green-t:#e3f1ec;--amber-t:#f8eedb;--red-t:#f9e2e1;
+  --green-ink:#0f5c49;--amber-ink:#6e4c0e;--red-ink:#a3201f;--ac-red:#D82F2E;--ac-blue:#111;--ac-blue-d:#111;
+  --tiered:#D82F2E;--pos:#111;--neg:#D82F2E;--focus:#111;--current:#9a9994}
+.zi.AMBER,.badge.AMBER .zi,.side-foot .zi.AMBER{color:#c48a25}
+.zi.GREEN,.badge.GREEN .zi,.side-foot .zi.GREEN{color:var(--green)}
+.zi.RED,.badge.RED .zi,.side-foot .zi.RED{color:var(--red)}
+.badge.GREEN{border-color:#bcdcd1} .badge.AMBER{border-color:#ecd5a6} .badge.RED{border-color:#efbcbb}
+.ztile.GREEN{border-color:#bcdcd1} .ztile.AMBER{border-color:#ecd5a6} .ztile.RED{border-color:#efbcbb}
+.cell.mode-zone.AMBER{color:#111} .cell.mode-zone.AMBER .zi{color:#111}
+.plane .seat.sold.AMBER{stroke:#c48a25}
+.side-foot{line-height:1.7}
+.seg button[aria-pressed="true"]{background:#111}
+.mixpick button[aria-pressed="true"]{border-color:#111;box-shadow:0 0 0 2px #111 inset}
+.frow[aria-pressed="true"]{background:#f6f6f4;box-shadow:inset 4px 0 0 var(--ac-red)}
+.earnbox .main,.vs .chg.win,.air .net{background:#f3f3f1;border:1px solid #e2e1dc}
+.earnbox .main .val,.vs .chg.win .val,.air .net .val{color:#111}
+.vs .chg.lose,.air .net.neg{background:var(--red-t);border-color:#efbcbb}
+.vs .new,.air .new{border-top-color:var(--ac-red)}
+.test.pass{background:#e3f1ec;color:var(--green-ink);border-color:#bcdcd1}
+footer button{color:#111}
+
+/* ===== Palette v3: light blue / yellow / Air Canada red (#D82F2E) ===== */
+:root{--green:#6cbfe5;--amber:#f8c63d;--red:#D82F2E;--green-t:#e3f3fb;--amber-t:#fdf3d4;--red-t:#f9e2e1;
+  --green-ink:#1b5a7a;--amber-ink:#6b5000;--red-ink:#a3201f}
+.zi.GREEN,.badge.GREEN .zi,.side-foot .zi.GREEN,.ztile .zi.GREEN{color:#2f97cc}
+.zi.AMBER,.badge.AMBER .zi,.side-foot .zi.AMBER,.ztile .zi.AMBER{color:#d9a514}
+.badge.GREEN,.ztile.GREEN{border-color:#b9dff2} .badge.AMBER,.ztile.AMBER{border-color:#f1dc97}
+.cell.mode-zone.GREEN,.cell.mode-zone.AMBER{color:#111} .cell.mode-zone.GREEN .zi,.cell.mode-zone.AMBER .zi{color:#111}
+.plane .seat.sold.GREEN{stroke:#3fa6d8} .plane .seat.sold.AMBER{stroke:#d9a514}
+.test.pass{background:#e3f3fb;color:#1b5a7a;border-color:#b9dff2}
+/* numbers always fit inside a calendar cell */
+.cell{overflow:hidden;min-width:0}
+.cell .v{font-size:.92rem;white-space:nowrap;max-width:100%;letter-spacing:-.03em;line-height:1}
+.cell .v small{font-size:.62em;font-weight:700;margin-left:1px}
+
+/* ===== Site footer ===== */
+footer.site{background:#111;color:#fff;margin:3rem 0 0;padding:3rem 2.5rem 0;border-radius:0;font-size:1rem;display:block}
+.ftop{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.6rem}
+.fbrand{display:flex;align-items:center;gap:.6rem;font-weight:600;letter-spacing:.24em;font-size:1.2rem}
+.fbrand svg{width:1.9rem;height:1.9rem}
+.falliance{letter-spacing:.04em;font-size:1.2rem;font-weight:400;color:#e6e6e6}
+.fcols{display:grid;grid-template-columns:1.15fr 1fr 1fr 1.15fr;gap:2rem;padding-bottom:2.5rem}
+.fcol h4{margin:0 0 1.2rem;font-size:1.15rem;font-weight:700}
+.fcol ul{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.fcol li{color:#d9d9d9;font-size:.98rem}
+.award{display:flex;align-items:center;gap:1rem}
+.award b{font-size:.98rem}
+.medal{width:4.6rem;height:4.6rem;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#f6e08a,#d4a830 55%,#9c7417);box-shadow:inset 0 0 0 3px #f3d77a,inset 0 0 0 6px #9c7417}
+.medal span{font-weight:800;font-size:.8rem;color:#4a3608;letter-spacing:.05em}
+.fbottom{display:flex;align-items:center;gap:2.5rem;border-top:1px solid #262626;padding:1.4rem 0 1.6rem;color:#e0e0e0;font-size:.95rem;flex-wrap:wrap}
+.fbottom nav{display:flex;flex-wrap:wrap}
+.fbottom nav span{padding:0 .9rem;border-left:1px solid #444}
+.fbottom nav span:first-child{border-left:0;padding-left:0}
+@media (max-width:1200px){.fcols{grid-template-columns:1fr 1fr}}
+
+/* ===== Fullness scale (blue -> red, % of seats sold) ===== */
+.fullscale{margin:.9rem 0 .2rem;max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;align-items:center}
+.fullscale .lab{font-size:.85rem;font-weight:700;color:var(--ink2);white-space:nowrap}
+.fs-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
+.fs-bar i{display:block;height:100%}
+.fs-ticks{grid-column:2;position:relative;height:1.15rem;font-size:.8rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.fs-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.fs-ticks span:first-child{transform:none} .fs-ticks span:last-child{transform:translateX(-100%)}
+
+footer.site b{color:#fff}
+.earnbox .lab,.earnbox .val{border:0;padding:0;background:none;border-radius:0}
+
+/* ===== Calendar: icon only in commission view ===== */
+.cell.mode-zone .v{display:none}
+.cell.mode-zone .zi{font-size:1.15rem}
+/* ===== Date dropdown (bordered popover, week columns) ===== */
+.desk{overflow:visible}
+.desk-top{border-radius:var(--radius) var(--radius) 0 0}
+.dd-wrap{position:relative}
+.dd-btn{display:inline-flex;align-items:center;gap:.55rem;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:.45rem .6rem .45rem 1rem;cursor:pointer;font-size:.92rem;font-weight:600;color:var(--ink)}
+.dd-btn:hover{background:#f4f4f2}
+.dd-btn[aria-expanded="true"]{background:#111;color:#fff;border-color:#111}
+.dd-btn .dd-k{color:var(--ink2);font-weight:500}
+.dd-btn[aria-expanded="true"] .dd-k{color:#c9c9c9}
+.dd-btn .chev{width:.5rem;height:.5rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin:0 .35rem 0 .1rem;transition:transform .2s}
+.dd-btn[aria-expanded="true"] .chev{transform:rotate(-135deg) translate(-2px,-1px)}
+.ddmenu{position:absolute;right:0;top:calc(100% + .6rem);z-index:60;background:#fff;border:1px solid #dcdbd6;border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06);padding:1.3rem 1.4rem 1.1rem;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(8.5rem,auto);gap:0 1.6rem}
+.ddmenu[hidden]{display:none}
+.ddcol h5{margin:0 0 .7rem;padding:0 .6rem;font-size:.92rem;font-weight:500;color:#9a9893;white-space:nowrap}
+.ddcol button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:.42rem .6rem;font-size:.95rem;color:#2b2b2b;cursor:pointer;white-space:nowrap}
+.ddcol button:hover,.ddcol button:focus-visible{background:#f2f2ef;outline:none}
+.ddcol button[aria-checked="true"]{font-weight:700;color:#111}
+.ddcol button[aria-checked="true"]::after{content:" ✓";color:var(--ac-red)}
+.desk-top{position:relative}
+.dd-wrap{position:static}
+.ddmenu{left:1.1rem;right:auto;top:calc(100% - .2rem)}
+
+/* ===== No shapes in calendar cells; details only on click ===== */
+.cell .zi{display:none}
+.split.no-sel{grid-template-columns:minmax(0,1fr)}
+#detail[hidden]{display:none}
+#tip{min-width:0;padding:.55rem .8rem}
+#tip .earn1{font-size:.95rem;white-space:nowrap}
+#tip .earn1 b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+/* ===== Dropdown in the style of a clean mega-menu ===== */
+.dd-btn{background:#f2f1ec;border-color:#e2e0d8;padding:.55rem .8rem .55rem 1.15rem;font-size:1rem;font-weight:500}
+.dd-btn:hover{background:#e9e7e0}
+.dd-btn .dd-k{color:#6f6d66}
+.dd-btn[aria-expanded="true"]{background:#141413;border-color:#141413;color:#fff}
+.ddmenu{border:1px solid #d9d7cf;border-radius:18px;padding:1.6rem 2rem 1.4rem;gap:0 3rem;box-shadow:0 12px 32px rgba(20,20,19,.08),0 1px 2px rgba(20,20,19,.05)}
+.ddcol h5{font-size:1rem;font-weight:400;color:#9b9991;margin:0 0 1rem;padding:0}
+.ddcol button{padding:.42rem 0;font-size:1.05rem;color:#3d3d3a;border-radius:0;font-weight:400}
+.ddcol button:hover,.ddcol button:focus-visible{background:none;color:#141413;text-decoration:underline;text-underline-offset:4px}
+.ddcol button[aria-checked="true"]{font-weight:400;color:#141413;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.ddcol button[aria-checked="true"]::after{content:none}
+.plane{max-width:none}
+
+/* ===== Detail pop-up ===== */
+.split{grid-template-columns:minmax(0,1fr)!important}
+.dlg{border:0;padding:0;border-radius:20px;width:min(1100px,94vw);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.dlg::backdrop{background:rgba(10,10,10,.55)}
+.dlg[open]{animation:dlgIn .18s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.dlg-in{padding:1.4rem 1.6rem 1.6rem}
+.dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.dlg-head h3{margin:0;font-size:1.2rem}
+.dlg-actions{display:flex;align-items:center;gap:.7rem;flex:none}
+.dlg-x{width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line2);background:#fff;cursor:pointer;font-size:1rem;line-height:1}
+.dlg-x:hover{background:#f2f1ec}
+.facts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:.9rem 0 0}
+.facts2 div{border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;background:var(--surface);min-width:0}
+.facts2 dt{font-size:.8rem;color:var(--ink2)}
+.facts2 dd{margin:.15rem 0 0;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cell,.frow{cursor:pointer}
+/* ===== Dropdown: grey rounded hover / selected ===== */
+.ddmenu{padding:1.2rem 1.2rem 1rem;gap:0 1.4rem}
+.ddcol h5{padding:0 .75rem}
+.ddcol button{padding:.5rem .75rem;border-radius:10px;text-decoration:none!important}
+.ddcol button:hover,.ddcol button:focus-visible{background:#f0eee6;color:#141413}
+.ddcol button[aria-checked="true"]{background:#e8e6dc;color:#141413}
+/* ===== Text never spills out of boxes ===== */
+.card,.frow,.ztile,.earnbox > div,.badge,.fcol li{min-width:0}
+.frow .f,.frow .earn,.ztile .t1,.earnbox .lab,.detail-line{overflow-wrap:anywhere}
+/* ===== Tablet / phone ===== */
+@media (max-width:900px){
+  html{font-size:16px}
+  .topbar{padding:.7rem 1rem;flex-wrap:wrap;gap:.5rem}
+  .logo{font-size:1.05rem;letter-spacing:.18em}
+  .leaf{width:1.7rem;height:1.7rem}
+  .portal{font-size:.95rem;padding-left:.7rem}
+  .side{display:none}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:1.8rem 1rem 5.5rem}
+  .hero h1{font-size:2rem}
+  main{padding:0 .8rem;margin-top:-4.2rem}
+  .card{padding:1rem}
+  .hm-head{flex-direction:column;align-items:stretch}
+  .hm-head .legend{justify-content:space-between}
+  .fullscale{max-width:none}
+  .heatmap{grid-template-columns:4.4rem repeat(var(--days,31),2.3rem)!important}
+  .hm-rowh{font-size:.82rem;position:sticky;left:0;background:#fff;z-index:1}
+  .zone-tiles{grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .ztile{padding:.55rem .8rem}
+  .ztile .big{font-size:1.5rem;min-width:2rem}
+  .desk-top{flex-wrap:wrap}
+  .ddmenu{position:fixed;left:.6rem!important;right:.6rem!important;top:auto;bottom:.6rem;max-height:70vh;overflow:auto;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .6rem}
+  .frow{grid-template-columns:minmax(0,1fr) auto;padding:.7rem .9rem}
+  .frow > div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .frow .bd{grid-column:1/-1;flex-wrap:wrap}
+  .dlg{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}
+  .dlg-in{padding:1rem}
+  .dlg-head{flex-direction:column}
+  .dlg-actions{width:100%;justify-content:space-between}
+  .detail-line{font-size:1.1rem}
+  .earnbox{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .earnbox .main{grid-column:1/-1}
+  .earnbox .val{font-size:1.5rem}
+  .facts2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  footer.site{padding:2rem 1rem 0}
+  .ftop{flex-wrap:wrap;gap:.8rem}
+  .fcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem}
+  .fbottom{gap:.8rem;flex-direction:column;align-items:flex-start}
+  .fbottom nav{gap:.4rem 0}
+}
+@media (max-width:480px){
+  .concept,.portal{display:none}
+  .who{font-size:.85rem}
+  .hero h1{font-size:1.65rem}
+  .fcols{grid-template-columns:minmax(0,1fr)}
+  .seg button{padding:.4rem .6rem;font-size:.8rem}
+}
+
+/* Pop-up sits in the content area, never over the sidebar */
+@media (min-width:901px){
+  .dlg{position:fixed;inset:0 0 0 250px;margin:auto;width:min(1100px,calc(100vw - 250px - 4rem));max-height:calc(100vh - 3rem)}
+  .dlg::backdrop{background:linear-gradient(to right,transparent 250px,rgba(10,10,10,.55) 250px)}
+}
+
+/* smaller calendar numbers, centred fullness bar, commission badges */
+.cell .v{font-size:.78rem}
+.cell .v small{font-size:.7em}
+.fullscale{margin:.9rem auto .2rem;max-width:760px;width:100%}
+.frow{grid-template-columns:7rem minmax(0,1fr)}
+.frow .bd{grid-column:2/3}
+.cbadge{font-size:.92rem;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.frow{grid-template-columns:minmax(0,1fr)}.frow > div:nth-child(2),.frow .bd{grid-column:1/-1;grid-row:auto}}
+
+.hero .eyebrow{position:relative;z-index:1;font-size:1.05rem;font-weight:600;color:#d7d7d7;margin:0 0 .5rem;letter-spacing:.01em}
+@media (max-width:900px){.hero .eyebrow{font-size:.92rem;margin-bottom:.35rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
+<header class="topbar">
   <div class="brand">
-    <div class="dots" aria-hidden="true"><i style="background:var(--green)"></i><i style="background:var(--amber)"></i><i style="background:var(--red)"></i></div>
-    <div><h1>Smart Commission: Green / Amber / Red</h1><small>Load-factor-tiered agency commission vs today's flat 3%</small></div>
+    <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path fill="#D82F2E" d="M50 4 58 20 66 15 62 40 74 27 77 34 90 31 85 46 92 50 70 68 73 76 52 73 53 96 47 96 48 73 27 76 30 68 8 50 15 46 10 31 23 34 26 27 38 40 34 15 42 20Z"/></svg><span class="logo" id="partnerLogo">Air Canada</span>
+    <span class="portal">Agent Portal</span>
   </div>
-  <span class="chip-data" id="dataChip" title="Current dataset">Loading data…</span>
-  <button class="btn" id="btnLoad" title="Load an Excel, CSV or JSON file (or drop it anywhere)">⤓ Load data</button>
-  <input type="file" id="file" accept=".xlsx,.csv,.json,.txt" hidden>
-  <button class="btn" id="btnControls" aria-pressed="true" title="Show or hide the controls (C)">⚙ Controls</button>
-  <button class="btn" id="btnReset" title="Reset every control to its default">↺ Reset to defaults</button>
-  <button class="btn primary" id="btnPresent" title="Presenter mode (P). Arrow keys move between steps.">▶ Presenter mode</button>
+  <div class="top-right">
+    <span class="who" aria-label="Signed in as Project Altitude"><span class="av" aria-hidden="true">PA</span>Project Altitude</span>
+  </div>
 </header>
 
-<section id="story" aria-label="Presenter story">
-  <div class="steps" role="group" aria-label="Story steps">
-    <button data-step="1" aria-label="Step 1: The problem">1</button>
-    <button data-step="2" aria-label="Step 2: The solution">2</button>
-    <button data-step="3" aria-label="Step 3: The money">3</button>
-    <button data-step="4" aria-label="Step 4: Agencies and pilot">4</button>
+
+<div class="shell">
+<nav class="side" aria-label="Agent portal">
+  <div role="tablist" aria-orientation="vertical" aria-label="Screens">
+    <button role="tab" id="tab-find" aria-controls="panel-find" aria-selected="true"><span class="ico" aria-hidden="true">✈</span>Find flights</button>
   </div>
-  <div class="text" aria-live="polite">
-    <div class="kicker" id="storyKicker"></div>
-    <h2 id="storyTitle"></h2>
-    <p id="storyText"></p>
-  </div>
-  <button class="btn" id="storyPrev" aria-label="Previous step">← Back</button>
-  <button class="btn" id="storyNext" aria-label="Next step">Next →</button>
-  <button class="btn" id="storyExit" aria-label="Exit presenter mode">✕ Exit</button>
-</section>
+</nav>
+<div class="content">
+<div class="hero"><div class="eyebrow">Commission homepage</div><h1 id="heroTitle">Where do I earn the most?</h1></div>
+<main>
 
-<div class="layout">
-  <aside class="card" id="controls" aria-label="Model controls">
-    <h3>Controls <span class="kbd" title="Keyboard shortcut">C</span></h3>
-    <p class="sub">Everything recalculates instantly.</p>
-    <div class="ctl-group" id="grpZones"><h4>Zone thresholds (load factor)</h4></div>
-    <div class="ctl-group" id="grpRates"><h4>Commission rates</h4></div>
-    <div class="ctl-group" id="grpUplift"><h4>Extra agency sales (uplift)</h4></div>
-    <div class="ctl-group" id="grpCost"><h4>Costs &amp; risk</h4></div>
-    <div class="ctl-group"><h4>Heat-map colour</h4>
-      <div class="seg" role="group" aria-label="Colour heat map by">
-        <button id="modeZone" aria-pressed="true">By zone</button>
-        <button id="modeLf" aria-pressed="false">By load factor</button>
+  <!-- ===== Find flights ===== -->
+  <section role="tabpanel" id="panel-find" aria-labelledby="tab-find" class="stack">
+    <div class="card">
+      <div class="hm-head">
+        <div>
+          <h3 id="hmTitle">Flight calendar</h3>
+        </div>
+        <div class="legend">
+          <div id="hmLegend" class="legend"></div>
+          <div class="seg" role="group" aria-label="Colour the calendar by">
+            <button id="modeZone" aria-pressed="true">My commission</button>
+            <button id="modeLf" aria-pressed="false">How full</button>
+          </div>
+        </div>
       </div>
+      <div class="fullscale" id="fullScale" role="img" aria-label="Fullness scale"></div>
+      <div class="heatmap" id="heatmap" role="grid" aria-label="Flight calendar: rows are flights, columns are travel dates. Use arrow keys to move, Enter to open."></div>
+      <div class="zone-tiles" id="zoneTiles"></div>
     </div>
-  </aside>
-
-  <main>
-    <div class="tabs" role="tablist" aria-label="Screens">
-      <button role="tab" id="tab-flights" aria-controls="panel-flights" aria-selected="true"><span class="k">1</span>Flights</button>
-      <button role="tab" id="tab-money" aria-controls="panel-money" aria-selected="false" tabindex="-1"><span class="k">2</span>Money</button>
-      <button role="tab" id="tab-agency" aria-controls="panel-agency" aria-selected="false" tabindex="-1"><span class="k">3</span>Agencies &amp; pilot</button>
-    </div>
-
-    <!-- ===== Flights ===== -->
-    <section role="tabpanel" id="panel-flights" aria-labelledby="tab-flights" class="stack">
-      <div class="card">
-        <div class="hm-head">
-          <div>
-            <h3 id="hmTitle">Every flight, every day</h3>
-            <p class="sub" id="hmSub">Each square is one flight-day. Hover for details, click to open it.</p>
-          </div>
-          <div class="legend" id="hmLegend"></div>
-        </div>
-        <span class="proxy-note">ⓘ The sample data only has <b>final</b> load factors, so zones here use final LF as a proxy for LF at the time of booking.</span>
-        <div class="heatmap" id="heatmap" role="grid" aria-label="Load factor heat map: rows are flights, columns are travel dates. Use arrow keys to move, Enter to open."></div>
-        <div class="zone-tiles" id="zoneTiles"></div>
-      </div>
-      <div class="card" id="detail" aria-live="polite">
-        <div class="detail-head">
-          <div><h3 id="dTitle">Select a flight-day</h3><div class="detail-line" id="dLine"></div></div>
-          <span id="dBadge"></span>
-        </div>
-        <svg class="plane" id="plane" viewBox="0 0 760 180" role="img" aria-labelledby="dLine"></svg>
-        <div class="seat-legend">
-          <span><i class="sw" id="lgSold"></i>Sold seat (zone colour)</span>
-          <span><svg width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#52514e"/><circle cx="8" cy="8" r="3" fill="#fff"/></svg>Sold by an agency (commissionable)</span>
-          <span><i class="sw" style="border-color:#c9c8c2;background:#fff"></i>Empty seat</span>
-        </div>
-        <dl class="kv">
-          <div><dt>Seats sold</dt><dd id="dSold">—</dd></div>
-          <div><dt>Commissionable tickets</dt><dd id="dComm">—</dd></div>
-          <div><dt>Commission at flat 3%</dt><dd id="dFlat">—</dd></div>
-          <div><dt>Commission, tiered</dt><dd id="dTier">—</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- ===== Money ===== -->
-    <section role="tabpanel" id="panel-money" aria-labelledby="tab-money" class="stack" hidden>
-      <div class="money-cards">
-        <div class="mcard cur">
-          <h3><i class="sw" style="background:var(--current);border-color:var(--current)"></i>Current model: flat 3%</h3>
-          <div class="label">Total commission cost</div>
-          <div class="hero" id="mCurTotal">—</div>
-          <div style="margin-top:.8rem">
-            <div class="row"><span>Net financial impact vs today</span><b>$0 <small style="color:var(--ink2);font-weight:600">(baseline)</small></b></div>
-            <div class="row"><span>Extra tickets created</span><b>0</b></div>
-            <div class="row"><span>Break-even tickets</span><b>—</b></div>
-            <div class="row"><span>Cost test</span><span class="test na">— Not applicable</span></div>
-          </div>
-          <p class="note">Pays the same 3% on a full flight as on an empty one.</p>
-        </div>
-        <div class="mcard new">
-          <h3><i class="sw" style="background:var(--tiered);border-color:var(--tiered)"></i>Tiered model: Green / Amber / Red</h3>
-          <div class="grid2" style="gap:.8rem">
-            <div><div class="label">Total commission cost</div><div class="hero" id="mNewTotal">—</div></div>
-            <div><div class="label">Net financial impact vs today</div><div class="hero" id="mNet">—</div></div>
-          </div>
-          <div style="margin-top:.8rem">
-            <div class="row"><span>Commission on today's bookings</span><b id="mExisting">—</b></div>
-            <div class="row"><span>+ Commission on extra tickets</span><b id="mIncComm">—</b></div>
-            <div class="row"><span>Extra tickets created <small style="color:var(--ink2)" id="mIncNote"></small></span><b id="mInc">—</b></div>
-            <div class="row"><span>Break-even: tickets for net impact ≥ $0</span><b id="mBeA">—</b></div>
-            <div class="row"><span>Break-even: tickets for extra revenue to cover extra commission</span><b id="mBeB">—</b></div>
-            <div class="row"><span>Cost test <small style="color:var(--ink2)" id="mTestNote"></small></span><span id="mTest" class="test na">—</span></div>
-          </div>
-          <p class="note" id="mFlatNote"></p>
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="card">
-          <h3>Commission on today's bookings, by zone</h3>
-          <p class="sub">Same tickets, no change in behaviour.</p>
-          <div class="chart-legend"><span><i style="background:var(--current)"></i>Flat 3%</span><span><i style="background:var(--tiered)"></i>Tiered</span></div>
-          <div class="bars" id="zoneBars" role="img" aria-label="Commission by zone, flat versus tiered"></div>
-          <div class="bars-x" id="zoneBarsX"></div>
-        </div>
-        <div class="card">
-          <h3>Where the net impact comes from</h3>
-          <p class="sub">From extra-ticket revenue to net impact vs today.</p>
-          <div class="wf" id="wf" role="img" aria-label="Net impact waterfall"></div>
-          <div class="wf-x" id="wfX"></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Sensitivity: what if agencies respond less, or just move sales between flights?</h3>
-        <p class="sub" id="sensSub">Net impact vs today. Rows: extra sales on Green flights (Amber keeps its ratio to Green). Columns: share of extra tickets that only moved from other flights.</p>
-        <table class="sens" id="sens"></table>
-        <p class="note" id="sensNote"></p>
-      </div>
-    </section>
-
-    <!-- ===== Agencies & pilot ===== -->
-    <section role="tabpanel" id="panel-agency" aria-labelledby="tab-agency" class="stack" hidden>
-      <div class="desk" aria-label="Mock agent booking screen">
+    <div class="split" id="split">
+      <div class="card desk" aria-label="Departures">
         <div class="desk-top">
-          <b>Demo Travel · Agent desk</b>
-          <label>Departures from <select id="deskDate" aria-label="Show departures from date"></select></label>
+          <h3>Departures</h3>
+          <div class="dd-wrap">
+            <button class="dd-btn" id="deskBtn" aria-haspopup="true" aria-expanded="false" aria-controls="deskMenu"><span class="dd-k">From</span><span id="deskBtnLabel"></span><span class="chev" aria-hidden="true"></span></button>
+            <div class="ddmenu" id="deskMenu" role="menu" aria-label="Show departures from" hidden></div>
+          </div>
         </div>
         <div id="deskRows"></div>
       </div>
-      <div class="grid2">
-        <div class="card">
-          <h3>Agency winners and losers</h3>
-          <p class="sub" id="archSub">Commission change for an agency selling $100,000 of commissionable tickets, by where it sells.</p>
-          <div class="arch" id="arch"></div>
-        </div>
-        <div class="card">
-          <h3>Cliff effects at the zone lines</h3>
-          <p class="sub">The zone applies to the whole flight, so one extra ticket can cut agents' commission on every seat.</p>
-          <div id="cliffs"></div>
-          <p class="note">Mitigation: lock the zone 21 days before departure (not daily), pay only at ticket issue (not seat hold), and add an optional ±2-point buffer around each line.</p>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Pilot plan</h3>
-        <p class="sub" id="pilotSub"></p>
-        <div class="pilot-top">
-          <div class="grpbox"><div class="t">Pilot: tiered commission</div><div class="f" id="pPilot">—</div><div class="note" id="pPilotNote"></div></div>
-          <div class="grpbox"><div class="t">Control: stays on flat 3%</div><div class="f" id="pCtrl">—</div><div class="note" id="pCtrlNote"></div></div>
-          <div class="dur"><small>Suggested duration</small><div class="w" id="pWeeks">—</div><small id="pWeeksNote"></small></div>
-        </div>
-        <table class="kpi" id="pKpi"></table>
-        <p class="note" id="pNote"></p>
-      </div>
-    </section>
-  </main>
+    </div>
+  </section>
+</main>
+<footer class="site" aria-label="Site footer">
+  <div class="ftop">
+    <div class="fbrand"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path fill="#D82F2E" d="M50 4 58 20 66 15 62 40 74 27 77 34 90 31 85 46 92 50 70 68 73 76 52 73 53 96 47 96 48 73 27 76 30 68 8 50 15 46 10 31 23 34 26 27 38 40 34 15 42 20Z"/></svg><span>AIR CANADA</span></div>
+    <div class="falliance">Star Alliance</div>
+  </div>
+  <div class="fcols">
+    <div class="fcol"><h4>Support</h4><ul><li>Help And Contact</li><li>Baggage &amp; Optional Service Fees</li><li>Customer Service Plan</li><li>The Air Canada Cybersecurity Centre</li><li>Manage Cookies</li></ul></div>
+    <div class="fcol"><h4>Air Canada</h4><ul><li>Media Centre</li><li>Official Languages</li><li>Leave Less</li><li>Our Stories</li><li>Investor Relations</li><li>Careers</li><li>Modern Slavery Report</li><li>Diversity, Equity And Inclusion</li></ul></div>
+    <div class="fcol"><h4>Other Services</h4><ul><li>Air Canada For Business</li><li>Air Canada For Travel Agents</li><li>Air Canada Cargo</li><li>Air Canada Foundation</li></ul></div>
+    <div class="fcol"><h4>Our Awards</h4>
+      <div class="award"><div class="medal" aria-hidden="true"><span>2025</span></div><b>Best Airline in North America</b></div>
+    </div>
+  </div>
+  <div class="fbottom">
+    <span>© 2026 Air Canada</span>
+    <nav aria-label="Legal"><span>Terms of use</span><span>Privacy policy</span><span>General Conditions of Carriage &amp; Tariffs</span><span>Cookie and tracking technologies policy</span></nav>
+  </div>
+</footer>
 </div>
-
-<footer id="footer" aria-label="Data check"></footer>
+</div>
+<input type="file" id="file" accept=".xlsx,.csv,.json,.txt" hidden>
+<dialog id="detailDlg" class="dlg" aria-labelledby="dTitle">
+  <div class="dlg-in" id="detail">
+    <div class="dlg-head">
+      <div><h3 id="dTitle">Flight</h3><div class="detail-line" id="dLine"></div></div>
+      <div class="dlg-actions"><span id="dBadge"></span><button class="dlg-x" id="dClose" aria-label="Close details">✕</button></div>
+    </div>
+    <svg class="plane" id="plane" viewBox="0 0 1200 280" role="img" aria-labelledby="dLine"></svg>
+    <div class="seat-legend">
+      <span><i class="sw" id="lgSold"></i>Seat sold</span>
+      <span><svg width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#52514e"/><circle cx="8" cy="8" r="3" fill="#fff"/></svg>Sold by an agent</span>
+      <span><i class="sw" style="border-color:#c9c8c2;background:#fff"></i>Still for sale</span>
+    </div>
+    <div class="earnbox">
+      <div class="main"><div class="lab">Agent Commission per ticket</div><div class="val" id="dEarn">—</div><div class="lab" id="dEarnNote"></div></div>
+      <div><div class="lab">Today at flat 3%</div><div class="val" id="dToday" style="color:var(--ink2)">—</div></div>
+      <div><div class="lab">Seats still for sale</div><div class="val" id="dLeft">—</div></div>
+    </div>
+    <dl class="facts2">
+      <div><dt>Seats sold</dt><dd id="xSold">—</dd></div>
+    </dl>
+  </div>
+</dialog>
 <div id="tip" role="tooltip" aria-hidden="true"></div>
 <div id="drop" aria-hidden="true">Drop the Excel / CSV / JSON file to replace the data</div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -856,10 +1018,21 @@ body.dragging #drop{display:flex}
   const E = window.Engine;
   const Z = E.ZONES;
   const ICON = { GREEN: "●", AMBER: "▲", RED: "■" };
-  const ZCOL = { GREEN: "#0ca30c", AMBER: "#fab219", RED: "#d03b3b" };
-  const LF_RAMP = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]; // sequential blue
+  const NAME = { GREEN: "Blue", AMBER: "Amber", RED: "Red" };   // display labels (internal key stays GREEN)
+  const ZCOL = { GREEN: "#6cbfe5", AMBER: "#f8c63d", RED: "#D82F2E" };
+  // "How full" scale: emptier -> fuller, following the zone hues (light -> dark within each zone)
+  const FULL_STEPS = [
+    { zone: "GREEN", bg: "#d6eef9", fg: "#111" }, { zone: "GREEN", bg: "#a3d7f0", fg: "#111" }, { zone: "GREEN", bg: "#6cbfe5", fg: "#111" },
+    { zone: "AMBER", bg: "#fbe199", fg: "#111" }, { zone: "AMBER", bg: "#f8c63d", fg: "#111" },
+    { zone: "RED", bg: "#D82F2E", fg: "#fff" }, { zone: "RED", bg: "#9e1f1e", fg: "#fff" },
+  ];
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MIXES = [
+    { id: "Green-focused", title: "Mostly emptier flights", sub: "80% Green · 15% Amber · 5% Red" },
+    { id: "Mixed", title: "A mix, like today", sub: "Same mix as the sample data" },
+    { id: "Red-focused", title: "Mostly full flights", sub: "5% Green · 15% Amber · 80% Red" },
+  ];
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -874,14 +1047,16 @@ body.dragging #drop{display:flex}
     return (neg ? MINUS : o.sign && v > 0 ? "+" : "") + "$" + a;
   }
   const pctFix = (v, d = 1) => (v == null || !isFinite(v) ? "—" : (v * 100).toFixed(d) + "%");
-  const pctSmart = (v) => (v == null || !isFinite(v) ? "—" : (Math.abs(v * 100 - Math.round(v * 100)) < 1e-9 ? Math.round(v * 100) + "%" : (v * 100).toFixed(1) + "%"));
+  const pctSmart = (v) => (v == null || !isFinite(v) ? "—" : Math.abs(v * 100 - Math.round(v * 100)) < 1e-9 ? Math.round(v * 100) + "%" : (v * 100).toFixed(1) + "%");
+  const numPct = (v) => (Math.abs(v * 100 - Math.round(v * 100)) < 1e-9 ? String(Math.round(v * 100)) : (v * 100).toFixed(1));
   const int = (v) => (v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("en-US"));
-  const tickets = (v) => (v == null ? "—" : v < 10 && v > 0 && Math.round(v) !== v ? v.toFixed(1) : int(Math.ceil(v - 1e-9)));
+  const tickets = (v) => (v == null || !isFinite(v) ? "—" : int(Math.max(0, Math.ceil(v - 1e-9))));
   const dateLong = (iso) => { const d = new Date(iso + "T00:00:00Z"); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const dateShort = (iso) => { const d = new Date(iso + "T00:00:00Z"); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
-  const badge = (z, extra = "") => `<span class="badge ${z}"><i class="zi" aria-hidden="true">${ICON[z]}</i>${z}${extra}</span>`;
+  const badge = (z, extra = "") => `<span class="badge ${z}" aria-label="${NAME[z]} zone${esc(extra)}">${extra.replace(/^\s*·\s*/, "")}</span>`;
+  const fareOf = (f, res) => (f.comm > 0 ? f.commRev / f.comm : res.fares[f.zone]);
 
-  /** Animate a number into an element; safe to call every frame (cancels the previous tween). */
+  /** Animate a number into an element; safe to call repeatedly (cancels the previous tween). */
   function tween(el, to, fmt, dur = 450) {
     if (!el) return;
     if (to == null || !isFinite(to)) { cancelAnimationFrame(el._raf); el._v = null; el.textContent = fmt(to); return; }
@@ -892,112 +1067,42 @@ body.dragging #drop{display:flex}
     const t0 = performance.now();
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmt(from + (to - from) * e);
+      el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
       if (k < 1) el._raf = requestAnimationFrame(step);
     };
     el._raf = requestAnimationFrame(step);
   }
 
   /* ---------------- State ---------------- */
+  const DEFAULT_SALES = 100000;
   const state = {
-    rows: [], fds: [], source: "", isSample: true, check: null,
+    rows: [], fds: [], source: "", isSample: true, check: null, issues: [],
     p: E.clone(E.DEFAULTS),
     selected: null, colorMode: "zone", userColorMode: "zone",
-    tab: "flights", presenting: false, step: 1,
+    tab: "find",
     res: null, deskStart: null,
   };
 
-  /* ---------------- Controls ---------------- */
-  const CONTROLS = [
-    { group: "grpZones", id: "amberMin", label: `${ICON.AMBER} Amber starts at`, min: 40, max: 95, step: 1, unit: "%", scale: 100, get: (p) => p.amberMin, set: (p, v) => { p.amberMin = v; } },
-    { group: "grpZones", id: "redMin", label: `${ICON.RED} Red starts at`, min: 45, max: 100, step: 1, unit: "%", scale: 100, get: (p) => p.redMin, set: (p, v) => { p.redMin = v; } },
-    { group: "grpRates", id: "rG", zone: "GREEN", label: `${ICON.GREEN} Green rate`, min: 0, max: 10, step: 0.1, unit: "%", scale: 100, get: (p) => p.rates.GREEN, set: (p, v) => { p.rates.GREEN = v; } },
-    { group: "grpRates", id: "rA", zone: "AMBER", label: `${ICON.AMBER} Amber rate`, min: 0, max: 10, step: 0.1, unit: "%", scale: 100, get: (p) => p.rates.AMBER, set: (p, v) => { p.rates.AMBER = v; } },
-    { group: "grpRates", id: "rR", zone: "RED", label: `${ICON.RED} Red rate`, min: 0, max: 10, step: 0.1, unit: "%", scale: 100, get: (p) => p.rates.RED, set: (p, v) => { p.rates.RED = v; } },
-    { group: "grpUplift", id: "uG", zone: "GREEN", label: `${ICON.GREEN} Green flights`, min: 0, max: 50, step: 1, unit: "%", scale: 100, get: (p) => p.uplift.GREEN, set: (p, v) => { p.uplift.GREEN = v; } },
-    { group: "grpUplift", id: "uA", zone: "AMBER", label: `${ICON.AMBER} Amber flights`, min: 0, max: 50, step: 1, unit: "%", scale: 100, get: (p) => p.uplift.AMBER, set: (p, v) => { p.uplift.AMBER = v; } },
-    { group: "grpUplift", id: "uR", zone: "RED", label: `${ICON.RED} Red flights`, min: 0, max: 50, step: 1, unit: "%", scale: 100, get: (p) => p.uplift.RED, set: (p, v) => { p.uplift.RED = v; } },
-    { group: "grpCost", id: "vc", label: "Variable cost per passenger", min: 0, max: 300, step: 5, unit: "$", scale: 1, get: (p) => p.varCost, set: (p, v) => { p.varCost = v; } },
-    { group: "grpCost", id: "cn", label: "Cannibalisation (moved, not new)", min: 0, max: 100, step: 5, unit: "%", scale: 100, get: (p) => p.cannib, set: (p, v) => { p.cannib = v; } },
-  ];
-
-  function buildControls() {
-    for (const c of CONTROLS) {
-      const wrap = document.createElement("div");
-      wrap.className = "ctl" + (c.zone ? " z-" + c.zone : "");
-      const lab = c.label.replace(/^([●▲■])/, '<i class="zi" aria-hidden="true">$1</i>');
-      wrap.innerHTML = `
-        <label for="r-${c.id}">${lab}</label>
-        <input type="range" id="r-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${esc(c.label.replace(/^[●▲■]\s*/, ""))}">
-        <div class="numbox">${c.unit === "$" ? "<span>$</span>" : ""}<input type="number" id="n-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" inputmode="decimal" aria-label="${esc(c.label.replace(/^[●▲■]\s*/, ""))} value">${c.unit === "%" ? "<span>%</span>" : ""}</div>`;
-      $(c.group).appendChild(wrap);
-      const r = wrap.querySelector("input[type=range]");
-      const n = wrap.querySelector("input[type=number]");
-      const apply = (raw, src) => {
-        let v = parseFloat(raw);
-        if (!isFinite(v)) return;                      // ignore half-typed values
-        v = Math.min(c.max, Math.max(c.min, v));
-        c.set(state.p, Math.round((v / c.scale) * 1e6) / 1e6);
-        enforceThresholds(c.id);
-        syncControls(src);
-        schedule();
-      };
-      r.addEventListener("input", () => apply(r.value, r));
-      n.addEventListener("input", () => apply(n.value, n));
-      n.addEventListener("change", () => syncControls());   // normalise on blur
-    }
-  }
-
-  /** Keep Amber below Red by at least one point. */
-  function enforceThresholds(changed) {
-    const p = state.p;
-    if (p.redMin - p.amberMin < 0.0099) {
-      if (changed === "amberMin") p.redMin = Math.min(1, Math.round((p.amberMin + 0.01) * 100) / 100);
-      else p.amberMin = Math.max(0.01, Math.round((p.redMin - 0.01) * 100) / 100);
-      if (p.redMin - p.amberMin < 0.0099) p.amberMin = Math.round((p.redMin - 0.01) * 100) / 100;
-    }
-  }
-
-  function syncControls(except) {
-    for (const c of CONTROLS) {
-      const v = Math.round(c.get(state.p) * c.scale * 1000) / 1000;
-      const r = $("r-" + c.id), n = $("n-" + c.id);
-      if (r !== except) r.value = v;
-      if (n !== except) n.value = v;
-    }
-  }
-
-  /* ---------------- Render scheduling ---------------- */
   let pending = false;
   function schedule() {
     if (pending) return;
     pending = true;
     requestAnimationFrame(() => { pending = false; render(); });
   }
-
-  function safe(name, fn) {
-    try { fn(); } catch (e) { console.error(name, e); }
-  }
+  const safe = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); } };
 
   function render() {
     if (!state.fds.length) return;
     try { state.res = E.analyse(state.fds, state.p); } catch (e) { console.error(e); return; }
     safe("heatmap", updateHeatmap);
-    safe("tiles", renderZoneTiles);
     safe("legend", renderLegend);
+    safe("tiles", renderZoneTiles);
+    safe("desk", renderDesk);
     safe("detail", renderDetail);
-    safe("money", renderMoney);
-    safe("sens", renderSensitivity);
-    safe("agency", renderAgency);
-    safe("pilot", renderPilot);
-    safe("story", renderStory);
   }
 
-  /* ---------------- Heat map ---------------- */
-  let hmCells = [];      // [row][col] -> element
-  let hmFlights = [], hmDates = [];
-  let focusRC = [0, 0];
+  /* ---------------- Calendar heat map ---------------- */
+  let hmCells = [], hmFlights = [], hmDates = [], focusRC = [0, 0];
 
   function buildHeatmap() {
     const hm = $("heatmap");
@@ -1012,6 +1117,7 @@ body.dragging #drop{display:flex}
       else hmDates = [...new Set(d0)];
     }
     hm.style.gridTemplateColumns = `5.6rem repeat(${hmDates.length}, minmax(2.05rem, 1fr))`;
+    hm.style.setProperty("--days", hmDates.length);
     const byKey = new Map(state.fds.map((f) => [f.key, f]));
     const head = document.createElement("div");
     head.setAttribute("role", "row");
@@ -1032,19 +1138,22 @@ body.dragging #drop{display:flex}
         el.tabIndex = -1;
         el.dataset.r = ri; el.dataset.c = ci;
         if (fd) { el.className = "cell"; el.dataset.key = fd.key; el.innerHTML = `<i class="zi" aria-hidden="true"></i><span class="v"></span>`; }
-        else { el.className = "cell empty"; el.setAttribute("aria-label", `Flight ${fl}, ${dateLong(d)}: no data`); el.innerHTML = `<span class="v" aria-hidden="true">–</span>`; }
+        else { el.className = "cell empty"; el.setAttribute("aria-label", `Flight ${fl}, ${dateLong(d)}: no flight`); el.innerHTML = `<span class="v" aria-hidden="true">–</span>`; }
         row.appendChild(el);
         return el;
       });
     });
-    // first focusable cell
     const first = hmCells.flat().find((c) => c.dataset.key);
     if (first) { first.tabIndex = 0; focusRC = [+first.dataset.r, +first.dataset.c]; }
   }
 
   function lfColor(lf) {
-    const i = lf < 0.4 ? 0 : lf < 0.5 ? 1 : lf < 0.6 ? 2 : lf < 0.7 ? 3 : lf < 0.8 ? 4 : lf < 0.9 ? 5 : 6;
-    return { bg: LF_RAMP[i], fg: i >= 3 ? "#fff" : "#0b0b0b" };
+    const p = state.p, x = Math.round(lf * 1e9) / 1e9;
+    let i;
+    if (x >= p.redMin) i = x >= Math.min(1, p.redMin + 0.1) ? 6 : 5;
+    else if (x >= p.amberMin) i = x >= (p.amberMin + p.redMin) / 2 ? 4 : 3;
+    else i = x < p.amberMin - 0.3 ? 0 : x < p.amberMin - 0.15 ? 1 : 2;
+    return FULL_STEPS[i];
   }
 
   function updateHeatmap() {
@@ -1056,16 +1165,16 @@ body.dragging #drop{display:flex}
       el.classList.remove("GREEN", "AMBER", "RED", "mode-zone", "mode-lf");
       el.classList.add(f.zone, state.colorMode === "zone" ? "mode-zone" : "mode-lf");
       const zi = el.firstChild, v = el.lastChild;
+      zi.textContent = ICON[f.zone];
       if (state.colorMode === "zone") {
-        el.style.backgroundColor = ""; el.style.color = "";
-        zi.textContent = ICON[f.zone]; zi.style.color = "";
+        el.style.backgroundColor = ""; el.style.color = ""; zi.style.color = "";
+        v.innerHTML = "";
       } else {
         const c = lfColor(f.lf);
-        el.style.backgroundColor = c.bg; el.style.color = c.fg;
-        zi.textContent = ICON[f.zone]; zi.style.color = c.fg;
+        el.style.backgroundColor = c.bg; el.style.color = c.fg; zi.style.color = c.fg;
+        v.innerHTML = `${Math.round(f.lf * 100)}<small>%</small>`;
       }
-      v.textContent = Math.round(f.lf * 100);
-      el.setAttribute("aria-label", `Flight ${f.flight}, ${dateLong(f.date)}: ${int(f.total)} of ${state.p.capacity} seats sold, load factor ${pctFix(f.lf)}, ${f.zone} zone, commission ${money(f.flat)} at flat 3% versus ${money(f.tiered)} tiered`);
+      el.setAttribute("aria-label", `Flight ${f.flight}, ${dateLong(f.date)}: ${NAME[f.zone]}, Agent Commission ${pctSmart(f.rate)}; ${int(f.avail)} seats left, ${pctFix(f.lf, 0)} full`);
       el.setAttribute("aria-selected", String(state.selected === k));
     }
   }
@@ -1073,38 +1182,39 @@ body.dragging #drop{display:flex}
   function renderLegend() {
     const p = state.p;
     if (state.colorMode === "zone") {
-      $("hmLegend").innerHTML =
-        badge("GREEN", ` &lt; ${pctSmart(p.amberMin)} · ${pctSmart(p.rates.GREEN)}`) +
-        badge("AMBER", ` ${pctSmart(p.amberMin)}–${pctSmart(p.redMin)} · ${pctSmart(p.rates.AMBER)}`) +
-        badge("RED", ` ≥ ${pctSmart(p.redMin)} · ${pctSmart(p.rates.RED)}`);
+      $("hmLegend").innerHTML = badge("GREEN", ` · ${pctSmart(p.rates.GREEN)}`) + badge("AMBER", ` · ${pctSmart(p.rates.AMBER)}`) + badge("RED", ` · ${pctSmart(p.rates.RED)}`);
     } else {
-      const labels = ["<40", "40", "50", "60", "70", "80", "90+"];
-      $("hmLegend").innerHTML = `<div class="lf-legend">Load factor <div class="ramp">${LF_RAMP.map((c, i) => `<i style="background:${c}" title="${labels[i]}%"></i>`).join("")}</div> <span>&lt;40% → 90%+</span></div>`;
+      $("hmLegend").innerHTML = "";
     }
-    $("hmSub").textContent = state.colorMode === "zone"
-      ? "Each square is one flight-day, coloured by zone. The number is the load factor (%). Hover for details, click to open."
-      : "Each square is one flight-day, coloured by how full it was. The number is the load factor (%). Hover for details, click to open.";
+    renderFullScale();
+  }
+
+  /** Always-visible fullness scale: segments sized by load-factor range, ticks at the zone lines. */
+  function renderFullScale() {
+    const p = state.p, a = p.amberMin, r = p.redMin;
+    const g1 = Math.max(0, a - 0.3), g2 = Math.max(g1, a - 0.15), am = (a + r) / 2, r2 = Math.min(1, r + 0.1);
+    const edges = [0, g1, g2, a, am, r, r2, 1];
+    const segs = FULL_STEPS.map((c, i) => ({ c, w: Math.max(0, edges[i + 1] - edges[i]) }));
+    const ticks = [0, a, r, 1];
+    $("fullScale").innerHTML = `<span class="lab">% full</span>
+      <div class="fs-bar">${segs.map((s) => `<i style="flex:${s.w} 0 0;background:${s.c.bg}" title="${NAME[s.c.zone]}"></i>`).join("")}</div>
+      <div class="fs-ticks">${ticks.map((t) => `<span style="left:${t * 100}%">${Math.round(t * 100)}%</span>`).join("")}</div>`;
+    $("fullScale").setAttribute("aria-label", `Fullness scale: ${NAME.GREEN} below ${pctSmart(a)} full, AMBER ${pctSmart(a)} to ${pctSmart(r)}, RED ${pctSmart(r)} and above`);
   }
 
   function renderZoneTiles() {
     const r = state.res, p = state.p;
-    const desc = { GREEN: `LF below ${pctSmart(p.amberMin)}`, AMBER: `LF ${pctSmart(p.amberMin)} to ${pctSmart(p.redMin)}`, RED: `LF ${pctSmart(p.redMin)} and above` };
     const el = $("zoneTiles");
-    if (!el.children.length) el.innerHTML = Z.map((z) => `<div class="ztile ${z}"><div class="big num" id="zt-${z}">0</div><div><div class="t1"><i class="zi ${z}" aria-hidden="true">${ICON[z]}</i> ${z} flight-days</div><div class="t2" id="ztd-${z}"></div></div></div>`).join("");
+    if (!el.children.length) el.innerHTML = Z.map((z) => `<div class="ztile ${z}"><div class="big num" id="zt-${z}">0</div><div><div class="t1">Agent Commission <span id="ztr-${z}"></span></div></div></div>`).join("");
     for (const z of Z) {
       tween($("zt-" + z), r.byZone[z].n, int, 350);
-      $("ztd-" + z).textContent = `${desc[z]} · agents earn ${pctSmart(p.rates[z])}`;
+      $("ztr-" + z).textContent = pctSmart(p.rates[z]);
     }
   }
 
   function tipHtml(f) {
-    return `<div class="h">Flight ${esc(f.flight)} · ${dateShort(f.date)}</div><table>
-      <tr><td>Tickets sold</td><td>${int(f.total)} of ${state.p.capacity}</td></tr>
-      <tr><td>Load factor</td><td>${pctFix(f.lf)}</td></tr>
-      <tr><td>Zone</td><td>${ICON[f.zone]} ${f.zone} · ${pctSmart(f.rate)}</td></tr>
-      <tr><td>Commissionable tickets</td><td>${int(f.comm)}</td></tr>
-      <tr><td>Commission at flat 3%</td><td>${money(f.flat)}</td></tr>
-      <tr><td>Commission, tiered</td><td>${money(f.tiered)}</td></tr></table>`;
+    const fare = fareOf(f, state.res);
+    return `<div class="earn1">Agent Commission <b>${money(fare * f.rate, { dp: 2 })}</b>/ticket</div>`;
   }
 
   function showTip(el, x, y) {
@@ -1124,19 +1234,10 @@ body.dragging #drop{display:flex}
 
   function bindHeatmap() {
     const hm = $("heatmap");
-    hm.addEventListener("mousemove", (e) => {
-      const el = e.target.closest(".cell");
-      if (el && el.dataset.key) showTip(el, e.clientX, e.clientY); else hideTip();
-    });
+    hm.addEventListener("mousemove", (e) => { const el = e.target.closest(".cell"); if (el && el.dataset.key) showTip(el, e.clientX, e.clientY); else hideTip(); });
     hm.addEventListener("mouseleave", hideTip);
-    hm.addEventListener("click", (e) => {
-      const el = e.target.closest(".cell");
-      if (el && el.dataset.key) { focusCell(+el.dataset.r, +el.dataset.c, false); select(el.dataset.key); }
-    });
-    hm.addEventListener("focusin", (e) => {
-      const el = e.target.closest(".cell");
-      if (el && el.dataset.key) { const r = el.getBoundingClientRect(); showTip(el, r.right - 8, r.bottom - 8); }
-    });
+    hm.addEventListener("click", (e) => { const el = e.target.closest(".cell"); if (el && el.dataset.key) { focusCell(+el.dataset.r, +el.dataset.c, false); select(el.dataset.key, true); } });
+    hm.addEventListener("focusin", (e) => { const el = e.target.closest(".cell"); if (el && el.dataset.key) { const r = el.getBoundingClientRect(); showTip(el, r.right - 8, r.bottom - 8); } });
     hm.addEventListener("focusout", hideTip);
     hm.addEventListener("keydown", (e) => {
       const [r, c] = focusRC;
@@ -1144,17 +1245,18 @@ body.dragging #drop{display:flex}
       if (mv) {
         e.preventDefault(); e.stopPropagation();
         let nr = r, nc = c;
-        for (let i = 0; i < 400; i++) {             // skip empty cells
+        for (let i = 0; i < 400; i++) {
+          const pr = nr, pc = nc;
           nr = Math.min(hmCells.length - 1, Math.max(0, nr + mv[0]));
           nc = Math.min(hmDates.length - 1, Math.max(0, nc + mv[1]));
           if (hmCells[nr][nc].dataset.key) break;
-          if ((mv[0] && (nr === 0 || nr === hmCells.length - 1)) || (mv[1] && (nc === 0 || nc === hmDates.length - 1))) { if (!hmCells[nr][nc].dataset.key) { nr = r; nc = c; } break; }
+          if (nr === pr && nc === pc) { nr = r; nc = c; break; }
         }
         focusCell(nr, nc, true);
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault(); e.stopPropagation();
         const el = hmCells[r][c];
-        if (el.dataset.key) select(el.dataset.key);
+        if (el.dataset.key) select(el.dataset.key, true);
       } else if (e.key === "Escape") hideTip();
     });
   }
@@ -1168,168 +1270,32 @@ body.dragging #drop{display:flex}
     if (move) el.focus();
   }
 
-  function select(key) {
+  function select(key, syncDesk) {
     state.selected = key;
     for (const row of hmCells) for (const el of row) if (el.dataset.key) el.setAttribute("aria-selected", String(el.dataset.key === key));
+    if (syncDesk) {
+      const f = state.res.fds.find((d) => d.key === key);
+      if (f && !deskList(state.deskStart).some((d) => d.key === key)) state.deskStart = f.date;
+    }
+    renderDesk();
     renderDetail();
+    const dlg = $("detailDlg");
+    hideTip();
+    if (dlg && !dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+  }
+  function closeDetail() {
+    const dlg = $("detailDlg");
+    if (dlg.open) dlg.close();
+  }
+  function onDetailClosed() {
+    state.selected = null;
+    for (const row of hmCells) for (const el of row) if (el.dataset.key) el.setAttribute("aria-selected", "false");
+    renderDesk();
   }
 
-  /* ---------------- Seat / plane panel ---------------- */
-  const SEATS_PER_ROW = 5, SEAT_Y = [60, 71, 87, 98, 109];
-  let seatEls = [];
-  function buildPlane() {
-    const cap = state.p.capacity;
-    const rows = Math.ceil(cap / SEATS_PER_ROW);
-    const pitch = Math.min(12, 600 / rows);
-    const svg = $("plane");
-    const startX = 100 + (rows - 1) * pitch;  // front of the plane is on the right
-    let s = `<g fill="#ecebe7" stroke="#d3d2cc" stroke-width="1.5">
-      <polygon points="345,55 430,55 392,6 368,6"/><polygon points="345,125 430,125 392,174 368,174"/>
-      <polygon points="62,58 100,58 74,20 58,20"/></g>
-      <path d="M70,52 H700 C742,52 756,80 756,90 C756,100 742,128 700,128 H70 C54,128 44,108 44,90 C44,72 54,52 70,52 Z" fill="#fcfcfb" stroke="#b9b8b1" stroke-width="2"/>
-      <g>`;
-    for (let i = 0; i < cap; i++) {
-      const row = Math.floor(i / SEATS_PER_ROW), col = i % SEATS_PER_ROW;
-      const x = startX - row * pitch, y = SEAT_Y[col];
-      s += `<g><rect class="seat empty" x="${x.toFixed(1)}" y="${y}" width="${(pitch * 0.78).toFixed(1)}" height="9" rx="2" stroke-width="1"/><circle class="dot" cx="${(x + pitch * 0.39).toFixed(1)}" cy="${y + 4.5}" r="2" opacity="0"/></g>`;
-    }
-    s += `</g><text x="736" y="94" font-size="10" fill="#6f6e68" text-anchor="middle" aria-hidden="true">▶</text>`;
-    svg.innerHTML = s;
-    seatEls = [...svg.querySelectorAll(".seat")].map((r) => ({ r, d: r.nextElementSibling }));
-  }
-
-  function renderDetail() {
-    const r = state.res;
-    if (!r) return;
-    let f = r.fds.find((d) => d.key === state.selected);
-    if (!f) { f = r.fds.find((d) => d.zone === "GREEN") || r.fds[0]; if (!f) return; state.selected = f.key; updateHeatmap(); }
-    const cap = state.p.capacity;
-    $("dTitle").textContent = `Flight ${f.flight} · ${dateLong(f.date)}`;
-    $("dLine").innerHTML = `${int(f.total)} of ${cap} sold <span aria-hidden="true">·</span> <i class="zi ${f.zone}" aria-hidden="true">${ICON[f.zone]}</i> ${f.zone} <span aria-hidden="true">·</span> agents earn ${pctSmart(f.rate)}`;
-    $("dBadge").innerHTML = badge(f.zone, ` · LF ${pctFix(f.lf)}`);
-    const sold = Math.min(cap, Math.max(0, Math.round(f.total)));
-    const comm = Math.min(sold, Math.max(0, Math.round(f.comm)));
-    seatEls.forEach((s, i) => {
-      const isSold = i < sold;
-      s.r.setAttribute("class", isSold ? `seat sold ${f.zone}` : "seat empty");
-      const isComm = isSold && comm > 0 && Math.floor(((i + 1) * comm) / sold) > Math.floor((i * comm) / sold);
-      s.d.setAttribute("opacity", isComm ? "1" : "0");
-      s.d.style.fill = f.zone === "AMBER" ? "#0b0b0b" : "#fff";
-    });
-    const lg = $("lgSold");
-    lg.style.background = ZCOL[f.zone]; lg.style.borderColor = ZCOL[f.zone];
-    tween($("dSold"), f.total, (v) => `${int(v)}`);
-    tween($("dComm"), f.comm, int);
-    tween($("dFlat"), f.flat, (v) => money(v));
-    tween($("dTier"), f.tiered, (v) => money(v));
-    $("dSold").title = `${int(f.avail)} seats left`;
-  }
-
-  /* ---------------- Money ---------------- */
-  function renderMoney() {
-    const r = state.res, t = r.totals, be = r.breakEven, ct = r.costTest;
-    tween($("mCurTotal"), t.flat, (v) => money(v));
-    tween($("mNewTotal"), t.totalNew, (v) => money(v));
-    const net = $("mNet");
-    tween(net, t.net, (v) => money(v, { sign: true }));
-    net.className = "hero " + (t.net >= 0 ? "net-pos" : "net-neg");
-    net.setAttribute("aria-label", `Net impact ${t.net >= 0 ? "gain" : "loss"} of ${money(Math.abs(t.net))}`);
-    tween($("mExisting"), t.tiered, (v) => `${money(v)} (${money(v - t.flat, { sign: true })} vs 3%)`);
-    tween($("mIncComm"), t.incComm, (v) => money(v));
-    tween($("mInc"), t.inc, (v) => int(v));
-    $("mIncNote").textContent = state.p.cannib > 0 ? `(${int(t.trueInc)} truly new)` : "";
-    $("mBeA").textContent = be.netZero.tickets == null ? "Not reachable" : `${tickets(be.netZero.tickets)} tickets`;
-    $("mBeA").title = be.netZero.reason || "";
-    $("mBeB").textContent = be.coverExtra.tickets == null ? "Not reachable" : `${tickets(be.coverExtra.tickets)} tickets`;
-    const test = $("mTest");
-    test.className = "test " + (ct.pass ? "pass" : "fail");
-    test.innerHTML = ct.pass ? "✓ PASS" : "✗ FAIL";
-    $("mTestNote").textContent = `(${money(ct.commPerTicket, { dp: 2 })} commission per extra ticket vs ${money(ct.nmr, { dp: 2 })} net marginal revenue)`;
-    $("mFlatNote").textContent = be.flatRate.tickets == null
-      ? `Why total commission can't drop back to the 3% level: ${be.flatRate.reason}`
-      : `Total commission falls back to an average of 3% after ${tickets(be.flatRate.tickets)} extra tickets.`;
-
-    // Zone bars
-    const max = Math.max(1, ...Z.map((z) => Math.max(r.byZone[z].flat, r.byZone[z].tiered)));
-    const zb = $("zoneBars");
-    if (!zb.children.length) {
-      zb.innerHTML = Z.map((z) => `<div class="grp"><div class="bar" id="bf-${z}" style="background:var(--current)"><span></span></div><div class="bar" id="bt-${z}" style="background:var(--tiered)"><span></span></div></div>`).join("");
-      $("zoneBarsX").innerHTML = Z.map((z) => `<div><i class="zi ${z}" aria-hidden="true">${ICON[z]}</i> ${z}</div>`).join("");
-    }
-    for (const z of Z) {
-      const bf = $("bf-" + z), bt = $("bt-" + z);
-      bf.style.height = (r.byZone[z].flat / max) * 82 + "%";
-      bt.style.height = (r.byZone[z].tiered / max) * 82 + "%";
-      bf.firstChild.textContent = money(r.byZone[z].flat);
-      bt.firstChild.textContent = money(r.byZone[z].tiered);
-      bf.title = `${z}: ${money(r.byZone[z].flat)} at flat 3%`;
-      bt.title = `${z}: ${money(r.byZone[z].tiered)} tiered`;
-    }
-    zb.setAttribute("aria-label", "Commission by zone. " + Z.map((z) => `${z}: flat ${money(r.byZone[z].flat)}, tiered ${money(r.byZone[z].tiered)}`).join("; "));
-
-    renderWaterfall(t);
-  }
-
-  function renderWaterfall(t) {
-    const steps = [
-      { label: "Revenue from extra tickets", v: t.incRev },
-      { label: "Commission on extra tickets", v: -t.incComm },
-      { label: "Variable cost of extra passengers", v: -t.incVar },
-      { label: "Extra commission on today's bookings", v: -t.delta },
-    ];
-    let run = 0;
-    const bars = steps.map((s) => { const a = run; run += s.v; return { ...s, from: a, to: run }; });
-    bars.push({ label: "Net impact vs today", v: run, from: 0, to: run, total: true });
-    const lo = Math.min(0, ...bars.map((b) => Math.min(b.from, b.to)));
-    const hi = Math.max(0, ...bars.map((b) => Math.max(b.from, b.to)));
-    const span = hi - lo || 1;
-    const H = 250, pad = 22;
-    const y = (v) => pad + ((hi - v) / span) * (H - 2 * pad);
-    const wf = $("wf");
-    if (!wf.children.length) {
-      wf.innerHTML = `<div class="zero"></div>` + bars.map((_, i) => `<div class="wb" id="wb${i}"></div><div class="wv" id="wv${i}"></div>`).join("");
-      $("wfX").innerHTML = bars.map((b) => `<div>${b.label}</div>`).join("");
-    }
-    wf.querySelector(".zero").style.top = y(0) + "px";
-    const n = bars.length;
-    bars.forEach((b, i) => {
-      const el = $("wb" + i), lv = $("wv" + i);
-      const top = y(Math.max(b.from, b.to)), bot = y(Math.min(b.from, b.to));
-      el.style.left = `calc(${(i / n) * 100}% + 14%/${n})`;
-      el.style.width = `calc(${100 / n}% - 28%/${n})`;
-      el.style.top = top + "px";
-      el.style.height = Math.max(2, bot - top) + "px";
-      el.style.background = b.total ? (b.v >= 0 ? "var(--pos)" : "var(--neg)") : b.v >= 0 ? "#7fb0e9" : "#e89a9a";
-      el.title = `${b.label}: ${money(b.v, { sign: true })}`;
-      lv.style.left = `${((i + 0.5) / n) * 100}%`;
-      lv.style.top = (b.v >= 0 || b.total && b.v >= 0 ? top - 19 : bot + 3) + "px";
-      lv.textContent = money(b.v, { sign: true });
-    });
-    wf.setAttribute("aria-label", "Net impact waterfall. " + bars.map((b) => `${b.label}: ${money(b.v, { sign: true })}`).join("; "));
-  }
-
-  /* ---------------- Sensitivity ---------------- */
-  function renderSensitivity() {
-    const s = E.sensitivity(state.fds, state.p);
-    const lim = Math.max(1, ...s.grid.flat().map(Math.abs));
-    const p = state.p;
-    const cell = (v, mine) => {
-      const a = Math.min(1, Math.abs(v) / lim);
-      const bg = v >= 0 ? `rgba(42,120,214,${0.12 + 0.55 * a})` : `rgba(208,59,59,${0.15 + 0.6 * a})`;
-      const fg = a > 0.6 ? "#fff" : "#0b0b0b";
-      return `<td class="${mine ? "mine" : ""}" style="background:${bg};color:${fg}" title="${mine ? "Your current settings" : ""}">${v < 0 ? "▼ " : ""}${money(v, { sign: true })}</td>`;
-    };
-    const near = (a, b) => Math.abs(a - b) < 1e-6;
-    $("sens").innerHTML = `<thead><tr><th scope="col">Extra sales on Green ↓ · moved from other flights →</th>${s.cannibLevels.map((c) => `<th scope="col">${pctSmart(c)} moved</th>`).join("")}</tr></thead><tbody>` +
-      s.levels.map((u, i) => `<tr><th scope="row">+${pctSmart(u)} on Green${p.uplift.GREEN > 0 ? ` (+${pctSmart((u * p.uplift.AMBER) / p.uplift.GREEN)} Amber)` : ""}</th>${s.grid[i].map((v, j) => cell(v, near(u, p.uplift.GREEN) && near(s.cannibLevels[j], p.cannib))).join("")}</tr>`).join("") + "</tbody>";
-    $("sensNote").innerHTML = "<b>Where it turns negative:</b> net impact stays positive once Green flights gain at least " +
-      s.cannibLevels.map((c, j) => `${s.breakEvenUplift[j] == null ? "— (never)" : "+" + pctFix(s.breakEvenUplift[j], 1)} extra sales at ${pctSmart(c)} moved`).join(", ") +
-      ". Outlined cell = your current settings (if on the grid). ▼ marks a loss.";
-  }
-
-  /* ---------------- Agency ---------------- */
+  /* ---------------- Departures list ---------------- */
   function deskList(start) {
-    return state.res.fds.filter((f) => f.date >= start).sort((a, b) => a.date.localeCompare(b.date) || a.flight.localeCompare(b.flight)).slice(0, 5);
+    return state.res.fds.filter((f) => f.date >= start).sort((a, b) => a.date.localeCompare(b.date) || a.flight.localeCompare(b.flight, undefined, { numeric: true })).slice(0, 5);
   }
   function pickDeskStart() {
     const dates = [...new Set(state.res.fds.map((f) => f.date))].sort();
@@ -1337,140 +1303,130 @@ body.dragging #drop{display:flex}
     for (const d of dates) {
       const l = deskList(d);
       if (l.length < 5) continue;
-      const score = new Set(l.map((f) => f.zone)).size * 10 + (l.some((f) => f.zone === "GREEN") ? 1 : 0);
+      const score = new Set(l.map((f) => f.zone)).size * 10 + (l[0].zone === "GREEN" ? 1 : 0);
       if (score > bestScore) { bestScore = score; best = d; }
     }
     return best;
   }
 
-  function renderAgency() {
+  /* Date dropdown: bordered popover with one column per week */
+  function weekStart(iso) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));   // Monday
+    return d.toISOString().slice(0, 10);
+  }
+  function renderDeskMenu(dates) {
+    $("deskBtnLabel").textContent = dateShort(state.deskStart);
+    const weeks = new Map();
+    for (const d of dates) { const w = weekStart(d); if (!weeks.has(w)) weeks.set(w, []); weeks.get(w).push(d); }
+    $("deskMenu").innerHTML = [...weeks].map(([w, ds]) => {
+      const wd = new Date(w + "T00:00:00Z");
+      return `<div class="ddcol" role="group" aria-label="Week of ${wd.getUTCDate()} ${MON[wd.getUTCMonth()]}"><h5>Week of ${wd.getUTCDate()} ${MON[wd.getUTCMonth()]}</h5>${ds.map((d) =>
+        `<button role="menuitemradio" data-date="${d}" aria-checked="${d === state.deskStart}" tabindex="-1">${dateShort(d)}</button>`).join("")}</div>`;
+    }).join("");
+  }
+  function setDeskMenu(open) {
+    const m = $("deskMenu"), b = $("deskBtn");
+    m.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    if (open) (m.querySelector('[aria-checked="true"]') || m.querySelector("button"))?.focus();
+  }
+  function bindDeskMenu() {
+    const m = $("deskMenu"), b = $("deskBtn");
+    b.addEventListener("click", (e) => { e.stopPropagation(); setDeskMenu(m.hidden); });
+    m.addEventListener("click", (e) => {
+      const it = e.target.closest("button[data-date]");
+      if (!it) return;
+      state.deskStart = it.dataset.date; setDeskMenu(false); b.focus(); renderDesk();
+    });
+    m.addEventListener("keydown", (e) => {
+      const items = [...m.querySelectorAll("button[data-date]")];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { setDeskMenu(false); b.focus(); }
+      else if (["ArrowDown", "ArrowRight"].includes(e.key)) { e.preventDefault(); items[Math.min(items.length - 1, i + 1)]?.focus(); }
+      else if (["ArrowUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); items[Math.max(0, i - 1)]?.focus(); }
+      else if (e.key === "Tab") setDeskMenu(false);
+    });
+    document.addEventListener("click", (e) => { if (!m.hidden && !m.contains(e.target) && e.target !== b) setDeskMenu(false); });
+  }
+
+  function renderDesk() {
     const r = state.res, p = state.p;
-    const sel = $("deskDate");
     const dates = [...new Set(r.fds.map((f) => f.date))].sort();
-    if (sel.options.length !== dates.length) {
-      sel.innerHTML = dates.map((d) => `<option value="${d}">${dateLong(d)}</option>`).join("");
-      state.deskStart = pickDeskStart();
-    }
-    if (!state.deskStart) state.deskStart = dates[0];
-    sel.value = state.deskStart;
+    if (!state.deskStart) state.deskStart = pickDeskStart() || dates[0];
+    renderDeskMenu(dates);
     $("deskRows").innerHTML = deskList(state.deskStart).map((f) => {
-      const fare = f.comm > 0 ? f.commRev / f.comm : r.fares[f.zone];
-      return `<div class="flight-row">
-        <div class="fr-f"><b>Flight ${esc(f.flight)}</b><small>${dateShort(f.date)}</small></div>
-        <div class="fill-wrap"><div class="fill" aria-hidden="true"><i style="width:${Math.min(100, f.lf * 100)}%;background:${ZCOL[f.zone]}"></i></div><div class="fill-l">${int(f.avail)} seats left · ${pctFix(f.lf, 0)} full</div></div>
-        <div>${badge(f.zone, ` · ${pctSmart(f.rate)} commission`)}</div>
-        <div class="earn"><b>${money(fare * f.rate, { dp: 2 })}</b><small>you earn per ticket (avg fare ${money(fare)})</small></div>
-        <div class="earn"><b style="color:var(--ink2)">${money(fare * p.flatRate, { dp: 2 })}</b><small>today at flat 3%</small></div>
-      </div>`;
+      const fare = fareOf(f, r);
+      return `<button class="frow" data-key="${esc(f.key)}" aria-pressed="${state.selected === f.key}" aria-label="Flight ${esc(f.flight)}, ${dateLong(f.date)}, ${NAME[f.zone]}, Agent Commission ${money(fare * f.rate, { dp: 2 })} per ticket, ${int(f.avail)} seats left">
+        <div class="f"><b>Flight ${esc(f.flight)}</b><small>${dateShort(f.date)}</small></div>
+        <div><div class="fill" aria-hidden="true"><i style="width:${Math.min(100, f.lf * 100)}%;background:${ZCOL[f.zone]}"></i></div><div class="fill-l">${int(f.avail)} seats left</div></div>
+        <div class="bd"><span class="badge ${f.zone} cbadge">Commission: ${money(fare * f.rate, { dp: 2 })}</span><small style="color:var(--ink2)">today at 3%: ${money(fare * p.flatRate, { dp: 2 })}</small></div>
+      </button>`;
     }).join("");
-
-    const arch = E.archetypes(r, p);
-    $("arch").innerHTML = arch.map((a) => {
-      const up = a.change > 0.5, down = a.change < -0.5;
-      const color = up ? "var(--pos)" : down ? "var(--neg)" : "var(--ink2)";
-      return `<div class="a"><div class="n">${a.name === "Mixed" ? "Mixed (like the data)" : a.name}</div>
-        <div class="mixbar" aria-hidden="true">${Z.map((z) => `<i style="width:${(a.mix[z] || 0) * 100}%;background:${ZCOL[z]}"></i>`).join("")}</div>
-        <div class="mix">${Z.map((z) => `${ICON[z]} ${Math.round((a.mix[z] || 0) * 100)}%`).join(" · ")}</div>
-        <div class="chg" style="color:${color}">${up ? "▲ " : down ? "▼ " : ""}${money(a.change, { sign: true })}</div>
-        <div class="pct" style="color:${color}">${a.changePct > 0 ? "+" : a.changePct < 0 ? MINUS : ""}${Math.abs(a.changePct * 100).toFixed(0)}% of earnings · ${a.outcome === "winner" ? "Winner" : a.outcome === "loser" ? "Loser" : "No change"}</div>
-        <div class="mix">${money(a.flat)} → ${money(a.tiered)} a year</div></div>`;
-    }).join("");
-    $("archSub").textContent = `Commission change for an agency selling ${money(p.agencyRevenue)} of commissionable tickets a year, by where it sells (no agency IDs in the data, so these are archetypes).`;
-
-    $("cliffs").innerHTML = E.cliffs(r, p).map((c) => `<div class="cliff"><div class="ic" aria-hidden="true">⚠</div><div>
-      <b>${pctSmart(c.at)} line (seat ${c.seat} of ${p.capacity}):</b> ${badge(c.from, " " + pctSmart(c.rateFrom))} → ${badge(c.to, " " + pctSmart(c.rateTo))}<br>
-      ${c.drop > 0 ? `Selling seat ${c.seat} cuts agents' commission on an average flight near the line by <b class="amt">${money(c.lost)}</b>.` : c.drop < 0 ? `Crossing the line <b>raises</b> commission by <b class="amt">${money(-c.lost)}</b>.` : "No rate change at this line."}
-      <span class="note" style="display:block;margin:.2rem 0 0">Flight-days within 2 points of the line: ${c.justBelow} just below, ${c.justAbove} just above
-      <span class="flag ${c.bunching ? "on" : "off"}">${c.bunching ? "⚑ Possible bunching" : "✓ No bunching today"}</span></span></div></div>`).join("");
   }
 
-  /* ---------------- Pilot ---------------- */
-  function renderPilot() {
-    const r = state.res, pl = E.pilot(r, state.p);
-    const P = pl.groups.pilot, C = pl.groups.control;
-    const lfOf = (fl) => pl.flights.find((f) => f.flight === fl);
-    $("pPilot").textContent = P.flights.length ? P.flights.map((f) => "Flight " + f).join(", ") : "—";
-    $("pCtrl").textContent = C.flights.length ? C.flights.map((f) => "Flight " + f).join(", ") : "—";
-    $("pPilotNote").textContent = P.flights.length ? `Avg LF ${P.flights.map((f) => pctFix(lfOf(f).avgLf, 0)).join(", ")} · ${P.flightDays} flight-days in the sample` : "";
-    $("pCtrlNote").textContent = C.flights.length ? `Avg LF ${C.flights.map((f) => pctFix(lfOf(f).avgLf, 0)).join(", ")} · ${C.flightDays} flight-days in the sample` : "Add more routes for a control group";
-    $("pWeeks").textContent = pl.suggestedWeeks ? `${pl.suggestedWeeks} weeks` : "—";
-    $("pWeeksNote").textContent = `to detect +${pctSmart(pl.headline.mde)} agency sales`;
-    $("pilotSub").textContent = `Routes are split so pilot and control look alike on load factor. Pilot routes move to tiered commission; control routes stay on flat 3%.`;
-    const row = (label, a, b, f) => `<tr><td>${label}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`;
-    $("pKpi").innerHTML = `<thead><tr><th>KPI (baseline from sample)</th><th>Pilot</th><th>Control</th></tr></thead><tbody>
-      ${row("Commissionable tickets per flight-day", P.commTicketsPerDay, C.commTicketsPerDay, (v) => v.toFixed(1))}
-      ${row("Average load factor", P.avgLf, C.avgLf, (v) => pctFix(v))}
-      ${row("Total commission cost (pilot tiered, control 3%)", P.commission, C.commission, (v) => money(v))}
-      ${row("Net revenue after commission", P.netRevenue, C.netRevenue, (v) => money(v))}</tbody>`;
-    $("pNote").textContent = `Duration: two-sample test on commissionable tickets per flight-day (95% confidence, 80% power; mean ${pl.mean.toFixed(1)}, sd ${pl.sd.toFixed(1)}), about ${pl.perWeek.toFixed(0)} flight-days a week per group. ` +
-      pl.sizes.map((s) => `+${pctSmart(s.mde)} lift: ${s.weeks ? Math.ceil(s.weeks) + " weeks" : "—"}`).join(" · ") +
-      `. Minimum ${pl.cfg.minWeeks} weeks to cover the 21-day zone lock plus travel. With so few routes, compare pilot vs control AND vs each group's own pre-pilot baseline (difference-in-differences); adding routes shortens the pilot.`;
+  /* ---------------- Plane / seat map ---------------- */
+  // Larger cabin: 50 rows x 5 seats (2 + aisle + 3), front of the plane on the right.
+  const SEAT_Y = [84, 106, 140, 162, 184], SEAT_H = 17;
+  let seatEls = [], seatRank = [];
+  function buildPlane() {
+    const cap = state.p.capacity;
+    const rows = Math.ceil(cap / 5);
+    const x0 = 150, x1 = 1060, pitch = (x1 - x0) / rows, w = pitch * 0.78;
+    let s = `<g fill="#ecebe7" stroke="#d3d2cc" stroke-width="2">
+      <polygon points="520,66 660,66 600,4 566,4"/><polygon points="520,214 660,214 600,276 566,276"/>
+      <polygon points="74,70 140,70 96,18 74,18"/></g>
+      <path d="M90,66 H1060 C1124,66 1146,112 1146,140 C1146,168 1124,214 1060,214 H90 C66,214 52,180 52,140 C52,100 66,66 90,66 Z" fill="#fcfcfb" stroke="#b9b8b1" stroke-width="2.5"/><g>`;
+    for (let i = 0; i < cap; i++) {
+      const x = x0 + (rows - 1 - Math.floor(i / 5)) * pitch, y = SEAT_Y[i % 5];
+      s += `<g><rect class="seat empty" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${SEAT_H}" rx="3" stroke-width="1.2"/><circle class="dot" cx="${(x + w / 2).toFixed(1)}" cy="${y + SEAT_H / 2}" r="3.2" opacity="0"/></g>`;
+    }
+    s += `</g>`;
+    $("plane").innerHTML = s;
+    seatEls = [...$("plane").querySelectorAll(".seat")].map((r) => ({ r, d: r.nextElementSibling }));
+    // Fixed pseudo-random fill order so sold seats spread across the cabin (same every time).
+    let t = 20260701;
+    const rnd = () => { t = (t + 0x6d2b79f5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const order = [...Array(cap).keys()];
+    for (let i = cap - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    seatRank = new Array(cap);
+    order.forEach((seat, rank) => { seatRank[seat] = rank; });
   }
 
-  /* ---------------- Presenter mode ---------------- */
-  const STEPS = {
-    1: { kicker: "Step 1 of 4 · The problem", title: "Flat 3% pays the same on full flights as on empty ones", tab: "flights", color: "lf" },
-    2: { kicker: "Step 2 of 4 · The solution", title: "Pay agents more where we have seats to sell", tab: "flights", color: "zone" },
-    3: { kicker: "Step 3 of 4 · The money", title: "Costs more on today's bookings, earns far more from the extra ones", tab: "money", color: null },
-    4: { kicker: "Step 4 of 4 · Agencies & pilot", title: "Agencies that help fill seats win, and we test it before rolling out", tab: "agency", color: null },
+  function renderDetail() {
+    const r = state.res;
+    const f = r.fds.find((d) => d.key === state.selected);
+    if (!f) return;
+    const cap = state.p.capacity, fare = fareOf(f, r);
+    $("dTitle").textContent = `Flight ${f.flight} · ${dateLong(f.date)}`;
+    $("dLine").innerHTML = `${int(f.total)} of ${cap} sold <span aria-hidden="true">·</span> Agent Commission ${pctSmart(f.rate)}`;
+    $("dBadge").innerHTML = badge(f.zone, ` · ${pctFix(f.lf, 0)} full`);
+    const sold = Math.min(cap, Math.max(0, Math.round(f.total)));
+    const comm = Math.min(sold, Math.max(0, Math.round(f.comm)));
+    seatEls.forEach((s, i) => {
+      const isSold = seatRank[i] < sold;
+      s.r.setAttribute("class", isSold ? `seat sold ${f.zone}` : "seat empty");
+      const isComm = seatRank[i] < comm;
+      s.d.setAttribute("opacity", isComm ? "1" : "0");
+      s.d.style.fill = f.zone === "AMBER" ? "#111" : "#fff";
+    });
+    const lg = $("lgSold");
+    lg.style.background = ZCOL[f.zone]; lg.style.borderColor = ZCOL[f.zone];
+    tween($("dEarn"), fare * f.rate, (v) => money(v, { dp: 2 }));
+    const diff = fare * (f.rate - state.p.flatRate);
+    $("dEarnNote").textContent = `${pctSmart(f.rate)} of a ${money(fare)} average fare · ${diff >= 0 ? money(diff, { dp: 2, sign: true }) + " more" : money(-diff, { dp: 2 }) + " less"} than today`;
+    tween($("dToday"), fare * state.p.flatRate, (v) => money(v, { dp: 2 }));
+    tween($("dLeft"), f.avail, int);
+    $("xSold").textContent = `${int(f.total)} of ${cap}`;
+  }
+
+  /* ---------------- Tabs & colour ---------------- */
+  const HERO = {
+    find: ["Where do I earn the most?", "Every flight shows its colour and your commission before you sell."],
   };
-
-  function renderStory() {
-    if (!state.presenting) return;
-    const s = STEPS[state.step], r = state.res, p = state.p;
-    $("storyKicker").textContent = s.kicker;
-    $("storyTitle").textContent = s.title;
-    let text = "";
-    if (state.step === 1) {
-      const full = r.fds.filter((f) => f.zone !== "GREEN");
-      const fullFlat = full.reduce((a, f) => a + f.flat, 0);
-      text = `Today agents earn 3% everywhere. <b>${money(fullFlat)} of ${money(r.totals.flat)} (${pctFix(r.totals.flat ? fullFlat / r.totals.flat : 0, 0)})</b> went to flight-days already at least ${pctSmart(p.amberMin)} full, where the seats would sell anyway. Darker squares = fuller flights.`;
-    } else if (state.step === 2) {
-      text = `<b>${ICON.GREEN} ${r.byZone.GREEN.n} Green</b> days pay ${pctSmart(p.rates.GREEN)}, <b>${ICON.AMBER} ${r.byZone.AMBER.n} Amber</b> pay ${pctSmart(p.rates.AMBER)}, <b>${ICON.RED} ${r.byZone.RED.n} Red</b> pay ${pctSmart(p.rates.RED)}. Click any square to see the plane.`;
-    } else if (state.step === 3) {
-      const t = r.totals;
-      text = `On today's bookings the tiered model costs <b>${money(t.delta, { sign: true })}</b> vs 3%. With ${int(t.inc)} extra tickets, net impact is <b>${money(t.net, { sign: true })}</b>. It breaks even after <b>${r.breakEven.netZero.tickets == null ? "— (not reachable)" : tickets(r.breakEven.netZero.tickets)}</b> extra tickets. Cost test: <b>${r.costTest.pass ? "✓ PASS" : "✗ FAIL"}</b>.`;
-    } else {
-      const a = E.archetypes(r, p), pl = E.pilot(r, p);
-      const g = a.find((x) => x.name.startsWith("Green")), rd = a.find((x) => x.name.startsWith("Red"));
-      text = `Green-focused agencies <b>${money(g.change, { sign: true })}</b> a year per $100k sold; Red-focused <b>${money(rd.change, { sign: true })}</b>. Pilot: <b>${pl.groups.pilot.flights.map((f) => "Flight " + f).join(", ")}</b> vs control <b>${pl.groups.control.flights.map((f) => "Flight " + f).join(", ") || "—"}</b> for about <b>${pl.suggestedWeeks || "—"} weeks</b>.`;
-    }
-    $("storyText").innerHTML = text;
-    document.querySelectorAll("#story .steps button").forEach((b) => b.setAttribute("aria-current", +b.dataset.step === state.step ? "step" : "false"));
-    $("storyPrev").disabled = state.step === 1;
-    $("storyNext").textContent = state.step === 4 ? "Finish ✓" : "Next →";
-  }
-
-  function goStep(n) {
-    state.step = Math.min(4, Math.max(1, n));
-    const s = STEPS[state.step];
-    setColorMode(s.color || state.userColorMode, false);
-    setTab(s.tab);
-    if (state.step === 2 && state.res) {
-      const cur = state.res.fds.find((f) => f.key === state.selected);
-      if (!cur || cur.zone !== "GREEN") { const g = state.res.fds.find((f) => f.zone === "GREEN"); if (g) select(g.key); }
-    }
-    render();
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-  }
-
-  function setPresenting(on) {
-    state.presenting = on;
-    document.body.classList.toggle("presenting", on);
-    setControlsVisible(!on);
-    if (on) goStep(1);
-    else { setColorMode(state.userColorMode, false); render(); }
-  }
-
-  function setControlsVisible(v) {
-    document.body.classList.toggle("hide-controls", !v);
-    $("btnControls").setAttribute("aria-pressed", String(v));
-  }
-
-  /* ---------------- Tabs & colour mode ---------------- */
   function setTab(name) {
     state.tab = name;
-    for (const t of ["flights", "money", "agency"]) {
+    $("heroTitle").textContent = HERO[name][0];
+    for (const t of ["find"]) {
       const on = t === name;
       $("tab-" + t).setAttribute("aria-selected", String(on));
       $("tab-" + t).tabIndex = on ? 0 : -1;
@@ -1492,31 +1448,10 @@ body.dragging #drop{display:flex}
     const { rows, issues } = E.normaliseRows(input);
     const fds = E.buildFlightDays(rows, state.p.capacity);
     if (!fds.length) throw new Error("No flight-days found.");
-    state.rows = rows; state.fds = fds; state.source = source; state.isSample = isSample;
-    state.check = E.dataCheck(fds);
-    state.selected = null; state.deskStart = null; state.res = null;
-    $("deskDate").innerHTML = "";
-    $("dataChip").textContent = `${isSample ? "Embedded sample" : "Loaded"}: ${source} · ${rows.length} rows`;
-    $("dataChip").title = source;
+    Object.assign(state, { rows, fds, source, isSample, issues, check: E.dataCheck(fds), selected: null, deskStart: null, res: null });
     buildHeatmap();
-    renderFooter(issues);
     render();
-    return { rows: rows.length, flightDays: fds.length, issues };
-  }
-
-  function renderFooter(issues = []) {
-    const c = state.check;
-    const okFlat = Math.abs(c.flat - 14952) < 1, okTier = Math.abs(c.tiered - 17312) < 5;
-    const okZones = c.flightDays === 62 && c.zones.GREEN === 38 && c.zones.AMBER === 11 && c.zones.RED === 13;
-    const mark = (ok) => (state.isSample ? (ok ? ' <span class="ok">✓</span>' : ' <span class="bad">✗</span>') : "");
-    $("footer").innerHTML = `<b>Data check</b> <span>(default rules: 5% / 2.5% / 1%, 70% and 80% lines, final LF)</span>
-      <span>Flight-days: <b class="num">${c.flightDays}</b>${mark(c.flightDays === 62)}</span>
-      <span>Zones: <b class="num">${c.zones.GREEN} Green / ${c.zones.AMBER} Amber / ${c.zones.RED} Red</b>${mark(okZones)}</span>
-      <span>Flat 3% total: <b class="num">${money(c.flat)}</b>${mark(okFlat)}</span>
-      <span>Tiered total: <b class="num">${money(c.tiered)}</b>${mark(okTier)}</span>
-      <span>${state.isSample ? "Targets: 62 · 38/11/13 · $14,952 · ≈$17,312" : "Targets apply to the original sample only"}</span>
-      ${issues.length ? `<span title="${esc(issues.map((i) => `${i.message}: ${i.count}`).join("\n"))}">⚠ ${issues.reduce((a, i) => a + i.count, 0)} data issues (hover)</span>` : "<span>No data issues</span>"}
-      <span>Zones use final LF as a proxy for LF at booking.</span>`;
+    return { rows: rows.length, flightDays: fds.length };
   }
 
   async function readFile(file) {
@@ -1541,10 +1476,8 @@ body.dragging #drop{display:flex}
     let row = [], cur = "", q = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
-      if (q) {
-        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
-        else cur += ch;
-      } else if (ch === '"') q = true;
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
       else if (ch === ",") { row.push(cur); cur = ""; }
       else if (ch === "\n" || ch === "\r") {
         if (ch === "\r" && text[i + 1] === "\n") i++;
@@ -1559,8 +1492,8 @@ body.dragging #drop{display:flex}
   }
 
   /* Minimal offline .xlsx reader: unzips with the browser's DecompressionStream and
-     streams the sheet XML, stopping once it is well past the last data row (the
-     sample workbook has ~1M formula-only rows). */
+     streams the sheet XML, stopping once well past the last data row (the sample
+     workbook has ~1M formula-only rows). */
   async function parseXLSX(buf) {
     if (typeof DecompressionStream === "undefined") throw new Error("This browser can't read .xlsx offline; save as CSV instead");
     const dv = new DataView(buf), u8 = new Uint8Array(buf);
@@ -1576,21 +1509,18 @@ body.dragging #drop{display:flex}
       const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
       const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
       const local = dv.getUint32(off + 42, true);
-      const name = dec.decode(u8.subarray(off + 46, off + 46 + nlen));
-      entries[name] = { method, csize, local };
+      entries[dec.decode(u8.subarray(off + 46, off + 46 + nlen))] = { method, csize, local };
       off += 46 + nlen + elen + clen;
     }
     const streamOf = (name) => {
       const e = entries[name];
       if (!e) return null;
-      const ln = dv.getUint16(e.local + 26, true), le = dv.getUint16(e.local + 28, true);
-      const start = e.local + 30 + ln + le;
+      const start = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
       const blob = new Blob([u8.subarray(start, start + e.csize)]);
       return e.method === 0 ? blob.stream() : blob.stream().pipeThrough(new DecompressionStream("deflate-raw"));
     };
     const textOf = async (name) => { const s = streamOf(name); return s ? await new Response(s).text() : ""; };
     const unx = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d)).replace(/&amp;/g, "&");
-
     const wb = await textOf("xl/workbook.xml");
     const rels = await textOf("xl/_rels/workbook.xml.rels");
     const sheets = [...wb.matchAll(/<sheet\b[^>]*?name="([^"]*)"[^>]*?r:id="([^"]*)"/g)].map((m) => ({ name: unx(m[1]), rid: m[2] }));
@@ -1602,13 +1532,12 @@ body.dragging #drop{display:flex}
     }
     const path = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
     const sst = [...(await textOf("xl/sharedStrings.xml")).matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => unx([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
-
     const stream = streamOf(path);
     if (!stream) throw new Error("Couldn't find the worksheet in the file");
     const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
     const out = [];
     let buffer = "", emptyRun = 0, done = false;
-    const colIdx = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+    const colIdx = (ref) => { let n = 0; for (const ch of ref) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
     while (!done) {
       const { value, done: d } = await reader.read();
       if (d) done = true; else buffer += value;
@@ -1623,7 +1552,7 @@ body.dragging #drop{display:flex}
           const ref = (attrs.match(/\br="([A-Z]+)\d+"/) || [])[1];
           if (!ref) continue;
           const ci = colIdx(ref);
-          if (ci > 5) continue;                       // only A–F (ignore derived columns)
+          if (ci > 5) continue;                                 // only columns A–F
           const type = (attrs.match(/\bt="([^"]+)"/) || [])[1];
           let v = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
           if (type === "s") v = sst[+v];
@@ -1655,65 +1584,25 @@ body.dragging #drop{display:flex}
   }
 
   /* ---------------- Wiring ---------------- */
-  function resetAll() {
-    state.p = E.clone(E.DEFAULTS);
-    syncControls();
-    setColorMode("zone");
-    render();
-    toast("Reset to defaults");
-  }
-
   function wire() {
-    $("btnReset").addEventListener("click", resetAll);
-    $("btnLoad").addEventListener("click", () => $("file").click());
     $("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ""; });
-    $("btnPresent").addEventListener("click", () => setPresenting(!state.presenting));
-    $("btnControls").addEventListener("click", () => setControlsVisible(document.body.classList.contains("hide-controls")));
-    $("storyPrev").addEventListener("click", () => goStep(state.step - 1));
-    $("storyNext").addEventListener("click", () => (state.step === 4 ? setPresenting(false) : goStep(state.step + 1)));
-    $("storyExit").addEventListener("click", () => setPresenting(false));
-    document.querySelectorAll("#story .steps button").forEach((b) => b.addEventListener("click", () => goStep(+b.dataset.step)));
     $("modeZone").addEventListener("click", () => setColorMode("zone"));
     $("modeLf").addEventListener("click", () => setColorMode("lf"));
-    $("deskDate").addEventListener("change", (e) => { state.deskStart = e.target.value; renderAgency(); });
-    const tabs = ["flights", "money", "agency"];
-    tabs.forEach((t, i) => {
-      $("tab-" + t).addEventListener("click", () => setTab(t));
-      $("tab-" + t).addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          e.preventDefault(); e.stopPropagation();
-          const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-          setTab(n); $("tab-" + n).focus();
-        }
-      });
-    });
-    document.addEventListener("keydown", (e) => {
-      const tag = (e.target.tagName || "").toLowerCase();
-      if (["input", "select", "textarea"].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (state.presenting && (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && tag !== "button"))) { e.preventDefault(); if (state.step < 4) goStep(state.step + 1); }
-      else if (state.presenting && (e.key === "ArrowLeft" || e.key === "PageUp")) { e.preventDefault(); goStep(state.step - 1); }
-      else if (e.key === "Escape" && state.presenting) setPresenting(false);
-      else if (e.key === "p" || e.key === "P") setPresenting(!state.presenting);
-      else if (e.key === "c" || e.key === "C") setControlsVisible(document.body.classList.contains("hide-controls"));
-      else if (e.key === "r" || e.key === "R") resetAll();
-      else if (!state.presenting && ["1", "2", "3"].includes(e.key)) setTab(tabs[+e.key - 1]);
-    });
+    bindDeskMenu();
+    $("dClose").addEventListener("click", closeDetail);
+    $("detailDlg").addEventListener("close", onDetailClosed);
+    $("detailDlg").addEventListener("click", (e) => { if (e.target === $("detailDlg")) closeDetail(); });   // backdrop
+    $("deskRows").addEventListener("click", (e) => { const b = e.target.closest(".frow"); if (b) select(b.dataset.key, false); });
     let dragDepth = 0;
     window.addEventListener("dragenter", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { dragDepth++; document.body.classList.add("dragging"); } });
     window.addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove("dragging"); });
     window.addEventListener("dragover", (e) => e.preventDefault());
-    window.addEventListener("drop", (e) => {
-      e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
-      const f = e.dataTransfer?.files?.[0];
-      if (f) readFile(f);
-    });
+    window.addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging"); const f = e.dataTransfer?.files?.[0]; if (f) readFile(f); });
     window.addEventListener("scroll", hideTip, { passive: true });
   }
 
-  /* ---------------- Boot ---------------- */
   function boot() {
-    buildControls();
-    syncControls();
+    setTab("find");
     buildPlane();
     bindHeatmap();
     wire();
@@ -1722,10 +1611,10 @@ body.dragging #drop{display:flex}
       loadDataset(data, data.source || "embedded data", true);
     } catch (e) {
       console.error(e);
-      toast("Embedded data could not be read. Load a file instead.", true);
+      toast("Embedded data could not be read. Use “Replace data…” to load a file.", true);
     }
   }
-  window.App = { state, loadDataset, render, goStep, setPresenting, parseCSV, parseXLSX };
+  window.App = { state, loadDataset, render, setTab, parseCSV, parseXLSX };
   boot();
 })();
 
