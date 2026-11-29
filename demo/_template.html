@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Commission: Green / Amber / Red</title>
+<style>
+:root{
+  --page:#f4f4f1; --card:#ffffff; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#6f6e68; --line:#e4e3df; --line2:#d3d2cc;
+  --green:#0ca30c; --amber:#fab219; --red:#d03b3b;
+  --green-t:#e5f5e5; --amber-t:#fff1cc; --red-t:#fbe4e4;
+  --green-ink:#0a6b0a; --amber-ink:#7a5200; --red-ink:#a32222;
+  --current:#8a8984; --tiered:#2a78d6; --pos:#2a78d6; --neg:#d03b3b;
+  --focus:#2a78d6; --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+  --t:.45s cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+@media (min-width:1600px){html{font-size:18px}}
+body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.35;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+header{display:flex;align-items:center;gap:1rem;padding:.75rem 1.5rem;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:.7rem;margin-right:auto}
+.brand .dots{display:flex;gap:4px}
+.brand .dots i{width:12px;height:12px;border-radius:50%;display:block}
+.brand h1{font-size:1.3rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;color:var(--ink2);font-size:.8rem;font-weight:400}
+.btn{border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:.5rem .95rem;cursor:pointer;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.btn:hover{background:#f2f2ef}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{background:#2a2a28}
+.chip-data{font-size:.8rem;color:var(--ink2);border:1px dashed var(--line2);border-radius:999px;padding:.3rem .75rem;max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Story bar (presenter mode) */
+#story{display:none;background:var(--ink);color:#fff;padding:1rem 1.5rem;gap:1.25rem;align-items:center}
+body.presenting #story{display:flex}
+#story .steps{display:flex;gap:.4rem}
+#story .steps button{width:2.2rem;height:2.2rem;border-radius:50%;border:2px solid #6f6e68;background:transparent;color:#fff;font-weight:700;cursor:pointer}
+#story .steps button[aria-current="step"]{background:#fff;color:var(--ink);border-color:#fff}
+#story .text{flex:1;min-width:0}
+#story .kicker{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#c3c2b7}
+#story h2{margin:.1rem 0 .15rem;font-size:1.65rem;line-height:1.15}
+#story p{margin:0;font-size:1.05rem;color:#e6e5df}
+#story p b{color:#fff}
+#story .btn{background:transparent;color:#fff;border-color:#6f6e68}
+#story .btn:hover{background:#2a2a28}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:350px minmax(0,1fr);gap:1.25rem;padding:1.25rem 1.5rem 0;align-items:start}
+body.hide-controls .layout{grid-template-columns:minmax(0,1fr)}
+body.hide-controls #controls{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.25rem}
+.card h3{margin:0 0 .2rem;font-size:1.1rem}
+.card .sub{margin:0 0 .9rem;color:var(--ink2);font-size:.88rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.stack{display:flex;flex-direction:column;gap:1.25rem}
+
+/* Controls */
+#controls{position:sticky;top:5.2rem;max-height:calc(100vh - 6.5rem);overflow:auto}
+#controls h3{display:flex;justify-content:space-between;align-items:center}
+.ctl-group{border-top:1px solid var(--line);padding-top:.8rem;margin-top:.8rem}
+.ctl-group h4{margin:0 0 .5rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
+.ctl{display:grid;grid-template-columns:1fr 5.2rem;gap:.15rem .6rem;align-items:center;margin-bottom:.6rem}
+.ctl label{grid-column:1/-1;font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:.4rem}
+.ctl input[type=range]{width:100%;accent-color:var(--ink);height:1.4rem}
+.ctl .numbox{display:flex;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:0 .4rem;background:#fff}
+.ctl .numbox input{width:100%;border:0;padding:.3rem 0;text-align:right;background:transparent;font-variant-numeric:tabular-nums}
+.ctl .numbox input:focus{outline:none}
+.ctl .numbox:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.ctl .numbox span{color:var(--muted);font-size:.85rem;padding-left:.15rem}
+.seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:.45rem .4rem;cursor:pointer;font-size:.85rem;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* Zone visuals */
+.zi{display:inline-block;font-style:normal;line-height:1}
+.z-GREEN .zi,.zi.GREEN{color:var(--green)} .z-AMBER .zi,.zi.AMBER{color:#d99400} .z-RED .zi,.zi.RED{color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.25rem .7rem;font-weight:700;font-size:.85rem;white-space:nowrap;border:1px solid transparent}
+.badge.GREEN{background:var(--green-t);color:var(--green-ink);border-color:#bfe6bf}
+.badge.AMBER{background:var(--amber-t);color:var(--amber-ink);border-color:#f5d98a}
+.badge.RED{background:var(--red-t);color:var(--red-ink);border-color:#f0bcbc}
+.badge .zi{font-size:.85em}
+.badge.GREEN .zi{color:var(--green)} .badge.AMBER .zi{color:#d99400} .badge.RED .zi{color:var(--red)}
+
+/* Tabs */
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:.5rem 1.1rem;font-weight:700;cursor:pointer;font-size:.95rem}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs .k{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;background:rgba(127,127,127,.18);font-size:.75rem;margin-right:.35rem}
+[role=tabpanel][hidden]{display:none}
+
+/* Heat map */
+.hm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.legend{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.lf-legend{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--ink2)}
+.lf-legend .ramp{display:flex;border-radius:6px;overflow:hidden}
+.lf-legend .ramp i{width:26px;height:14px;display:block}
+.proxy-note{font-size:.82rem;color:var(--ink2);background:#f2f2ef;border-radius:8px;padding:.35rem .6rem;display:inline-flex;gap:.4rem;align-items:center}
+.heatmap{display:grid;gap:3px;margin-top:.9rem;overflow-x:auto;padding:3px}
+.hm-corner,.hm-col,.hm-rowh{font-size:.78rem;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.hm-col{flex-direction:column;line-height:1.1;padding-bottom:.2rem}
+.hm-col b{font-size:.92rem;color:var(--ink)}
+.hm-col.we b{color:var(--ink2)}
+.hm-rowh{justify-content:flex-start;font-weight:700;font-size:.95rem;color:var(--ink);padding-right:.3rem;white-space:nowrap}
+.cell{height:4.1rem;border-radius:8px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;cursor:pointer;position:relative;
+  transition:background-color var(--t),color var(--t),transform .15s ease,box-shadow .15s ease;font-variant-numeric:tabular-nums;padding:0}
+.cell .zi{font-size:.7rem}
+.cell .v{font-size:.98rem;font-weight:800;letter-spacing:-.02em}
+.cell:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.cell[aria-selected="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink);z-index:2}
+.cell.mode-zone.GREEN{background:var(--green);color:#fff} .cell.mode-zone.GREEN .zi{color:#fff}
+.cell.mode-zone.AMBER{background:var(--amber);color:var(--ink)} .cell.mode-zone.AMBER .zi{color:var(--ink)}
+.cell.mode-zone.RED{background:var(--red);color:#fff} .cell.mode-zone.RED .zi{color:#fff}
+.cell.empty{background:repeating-linear-gradient(45deg,#f2f2ef,#f2f2ef 4px,#e9e9e5 4px,#e9e9e5 8px);cursor:default;color:var(--muted)}
+.cell.empty:hover{transform:none;box-shadow:none}
+.zone-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1rem}
+.ztile{border-radius:12px;padding:.75rem .9rem;border:1px solid var(--line);display:flex;gap:.8rem;align-items:center}
+.ztile.GREEN{background:var(--green-t);border-color:#bfe6bf} .ztile.AMBER{background:var(--amber-t);border-color:#f5d98a} .ztile.RED{background:var(--red-t);border-color:#f0bcbc}
+.ztile .big{font-size:2rem;font-weight:800;min-width:2.6rem;text-align:center}
+.ztile .t1{font-weight:800}
+.ztile .t2{font-size:.85rem;color:var(--ink2)}
+
+/* Tooltip */
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:.65rem .8rem;font-size:.85rem;min-width:15rem;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+#tip.show{opacity:1}
+#tip .h{font-weight:800;font-size:.95rem;margin-bottom:.35rem}
+#tip table{border-collapse:collapse;width:100%}
+#tip td{padding:.08rem 0;vertical-align:top}
+#tip td+td{text-align:right;padding-left:.8rem;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* Seat detail */
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.detail-line{font-size:1.45rem;font-weight:800;margin:.2rem 0 .6rem;letter-spacing:-.01em}
+.plane{width:100%;height:auto;display:block}
+.plane .seat{transition:fill var(--t),stroke var(--t)}
+.plane .seat.empty{fill:#fff;stroke:#c9c8c2}
+.plane .seat.sold.GREEN{fill:var(--green);stroke:var(--green)} .plane .seat.sold.AMBER{fill:var(--amber);stroke:#d99400} .plane .seat.sold.RED{fill:var(--red);stroke:var(--red)}
+.plane .dot{fill:#fff;transition:opacity var(--t)}
+.seat-legend{display:flex;gap:1.1rem;font-size:.82rem;color:var(--ink2);margin:.3rem 0 .8rem;flex-wrap:wrap}
+.seat-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem}
+.kv dt{font-size:.78rem;color:var(--ink2);margin:0}
+.kv dd{margin:.1rem 0 0;font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.kv dd small{font-size:.8rem;font-weight:600;color:var(--ink2)}
+
+/* Money */
+.money-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.25rem}
+.mcard{border-radius:var(--radius);padding:1.2rem 1.4rem;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.mcard.cur{border-top:6px solid var(--current)}
+.mcard.new{border-top:6px solid var(--tiered)}
+.mcard h3{margin:0;font-size:1.15rem;display:flex;gap:.5rem;align-items:center}
+.mcard .label{font-size:.85rem;color:var(--ink2);margin-top:.9rem}
+.mcard .hero{font-size:2.8rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.mcard .row{display:flex;justify-content:space-between;gap:1rem;padding:.42rem 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.mcard .row b{font-variant-numeric:tabular-nums}
+.mcard .row:last-child{border-bottom:0}
+.net-pos{color:var(--pos)} .net-neg{color:var(--neg)}
+.test{display:inline-flex;align-items:center;gap:.5rem;border-radius:10px;padding:.45rem .8rem;font-weight:800;font-size:1rem}
+.test.pass{background:#e3eefb;color:#174f93;border:1px solid #b9d3f3}
+.test.fail{background:var(--red-t);color:var(--red-ink);border:1px solid #f0bcbc}
+.test.na{background:#f2f2ef;color:var(--ink2);border:1px solid var(--line2)}
+.note{font-size:.84rem;color:var(--ink2);margin:.5rem 0 0}
+.chart-legend{display:flex;gap:1rem;font-size:.85rem;color:var(--ink2);margin-bottom:.6rem}
+.chart-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.chart-legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+/* Bar chart (HTML) */
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;height:230px;align-items:end;border-bottom:1px solid var(--line2);padding:0 .5rem}
+.bars .grp{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%}
+.bars .bar{width:42%;max-width:64px;border-radius:5px 5px 0 0;position:relative;transition:height var(--t);min-height:1px}
+.bars .bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.8rem;font-weight:700;white-space:nowrap;padding-bottom:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bars-x{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;padding:.4rem .5rem 0;text-align:center;font-size:.85rem;font-weight:700}
+
+/* Waterfall */
+.wf{position:relative;height:250px;border-bottom:1px solid var(--line2);margin:1.4rem .3rem 0}
+.wf .zero{position:absolute;left:0;right:0;border-top:1.5px solid var(--ink2);transition:top var(--t)}
+.wf .wb{position:absolute;border-radius:5px;transition:top var(--t),height var(--t);min-height:2px}
+.wf .wv{position:absolute;font-size:.8rem;font-weight:800;text-align:center;transform:translateX(-50%);white-space:nowrap;transition:top var(--t);font-variant-numeric:tabular-nums}
+.wf-x{display:grid;grid-template-columns:repeat(5,1fr);font-size:.78rem;color:var(--ink2);text-align:center;gap:.3rem;padding-top:.45rem;line-height:1.2}
+
+/* Sensitivity */
+table.sens{border-collapse:separate;border-spacing:4px;width:100%;font-variant-numeric:tabular-nums}
+table.sens th{font-size:.82rem;color:var(--ink2);font-weight:700;padding:.2rem .4rem}
+table.sens th[scope=row]{text-align:right;white-space:nowrap}
+table.sens td{text-align:center;border-radius:8px;padding:.7rem .4rem;font-weight:800;font-size:1.05rem;transition:background-color var(--t)}
+table.sens td.mine{outline:3px solid var(--ink);outline-offset:-3px}
+
+/* Agency */
+.desk{border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.desk-top{background:#1d2b3a;color:#fff;padding:.8rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.desk-top b{font-size:1.05rem}
+.desk-top label{font-size:.85rem;display:flex;gap:.5rem;align-items:center}
+.desk-top select{border-radius:8px;border:0;padding:.3rem .5rem;color:var(--ink)}
+.flight-row{display:grid;grid-template-columns:7.5rem 1fr 11rem 12.5rem 9.5rem;gap:1rem;align-items:center;padding:.8rem 1.1rem;border-top:1px solid var(--line)}
+.flight-row:first-of-type{border-top:0}
+.fr-f b{font-size:1.1rem;display:block} .fr-f small{color:var(--ink2)}
+.fill{height:10px;background:#ecebe7;border-radius:5px;overflow:hidden}
+.fill i{display:block;height:100%;border-radius:5px;transition:width var(--t)}
+.fill-l{font-size:.8rem;color:var(--ink2);margin-top:.25rem}
+.earn{text-align:right} .earn b{font-size:1.15rem;display:block;font-variant-numeric:tabular-nums} .earn small{color:var(--ink2);font-size:.78rem}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.arch .a{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--surface)}
+.arch .a .n{font-weight:800}
+.arch .a .mix{font-size:.78rem;color:var(--ink2);margin:.15rem 0 .5rem}
+.arch .a .chg{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.arch .a .pct{font-size:.88rem;font-weight:700}
+.mixbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:.3rem 0 .4rem}
+.mixbar i{display:block;height:100%;transition:width var(--t)}
+.cliff{display:flex;gap:.9rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line)}
+.cliff:first-of-type{border-top:0}
+.cliff .ic{font-size:1.4rem;line-height:1}
+.cliff b.amt{font-variant-numeric:tabular-nums}
+.flag{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:.1rem .45rem;margin-left:.35rem;vertical-align:middle}
+.flag.on{background:var(--amber-t);color:var(--amber-ink)} .flag.off{background:#eef3ee;color:var(--green-ink)}
+
+/* Pilot */
+.pilot-top{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:stretch}
+.grpbox{border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:var(--surface)}
+.grpbox .t{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);font-weight:700}
+.grpbox .f{font-size:1.2rem;font-weight:800}
+.dur{border-radius:12px;padding:.7rem 1.1rem;background:var(--ink);color:#fff;text-align:center;min-width:11rem}
+.dur .w{font-size:2.2rem;font-weight:800;line-height:1.05}
+.dur small{color:#d6d5cf;font-size:.78rem}
+table.kpi{width:100%;border-collapse:collapse;margin-top:.9rem;font-variant-numeric:tabular-nums}
+table.kpi th,table.kpi td{padding:.45rem .5rem;border-bottom:1px solid var(--line);text-align:right;font-size:.95rem}
+table.kpi th:first-child,table.kpi td:first-child{text-align:left}
+table.kpi thead th{font-size:.8rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+
+/* Footer */
+footer{margin:1.25rem 1.5rem 1.5rem;padding:.7rem 1rem;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.85rem;color:var(--ink2);display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center}
+footer b{color:var(--ink)}
+footer .ok{color:var(--green-ink);font-weight:800} footer .bad{color:var(--red-ink);font-weight:800}
+
+/* Drop overlay & toast */
+#drop{position:fixed;inset:0;background:rgba(11,11,11,.72);z-index:100;display:none;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:800;border:6px dashed #fff}
+body.dragging #drop{display:flex}
+#toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(150%);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:12px;z-index:120;transition:transform .3s ease;font-weight:600;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red-ink)}
+.kbd{display:inline-block;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 .35rem;font-size:.78rem;background:#fff;color:var(--ink2)}
+
+@media (max-width:1200px){.layout{grid-template-columns:1fr}#controls{position:static;max-height:none}.money-cards,.grid2{grid-template-columns:1fr}.flight-row{grid-template-columns:6rem 1fr 9rem;}.flight-row .earn,.flight-row .fill-wrap{grid-column:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="dots" aria-hidden="true"><i style="background:var(--green)"></i><i style="background:var(--amber)"></i><i style="background:var(--red)"></i></div>
+    <div><h1>Smart Commission: Green / Amber / Red</h1><small>Load-factor-tiered agency commission vs today's flat 3%</small></div>
+  </div>
+  <span class="chip-data" id="dataChip" title="Current dataset">Loading data…</span>
+  <button class="btn" id="btnLoad" title="Load an Excel, CSV or JSON file (or drop it anywhere)">⤓ Load data</button>
+  <input type="file" id="file" accept=".xlsx,.csv,.json,.txt" hidden>
+  <button class="btn" id="btnControls" aria-pressed="true" title="Show or hide the controls (C)">⚙ Controls</button>
+  <button class="btn" id="btnReset" title="Reset every control to its default">↺ Reset to defaults</button>
+  <button class="btn primary" id="btnPresent" title="Presenter mode (P). Arrow keys move between steps.">▶ Presenter mode</button>
+</header>
+
+<section id="story" aria-label="Presenter story">
+  <div class="steps" role="group" aria-label="Story steps">
+    <button data-step="1" aria-label="Step 1: The problem">1</button>
+    <button data-step="2" aria-label="Step 2: The solution">2</button>
+    <button data-step="3" aria-label="Step 3: The money">3</button>
+    <button data-step="4" aria-label="Step 4: Agencies and pilot">4</button>
+  </div>
+  <div class="text" aria-live="polite">
+    <div class="kicker" id="storyKicker"></div>
+    <h2 id="storyTitle"></h2>
+    <p id="storyText"></p>
+  </div>
+  <button class="btn" id="storyPrev" aria-label="Previous step">← Back</button>
+  <button class="btn" id="storyNext" aria-label="Next step">Next →</button>
+  <button class="btn" id="storyExit" aria-label="Exit presenter mode">✕ Exit</button>
+</section>
+
+<div class="layout">
+  <aside class="card" id="controls" aria-label="Model controls">
+    <h3>Controls <span class="kbd" title="Keyboard shortcut">C</span></h3>
+    <p class="sub">Everything recalculates instantly.</p>
+    <div class="ctl-group" id="grpZones"><h4>Zone thresholds (load factor)</h4></div>
+    <div class="ctl-group" id="grpRates"><h4>Commission rates</h4></div>
+    <div class="ctl-group" id="grpUplift"><h4>Extra agency sales (uplift)</h4></div>
+    <div class="ctl-group" id="grpCost"><h4>Costs &amp; risk</h4></div>
+    <div class="ctl-group"><h4>Heat-map colour</h4>
+      <div class="seg" role="group" aria-label="Colour heat map by">
+        <button id="modeZone" aria-pressed="true">By zone</button>
+        <button id="modeLf" aria-pressed="false">By load factor</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs" role="tablist" aria-label="Screens">
+      <button role="tab" id="tab-flights" aria-controls="panel-flights" aria-selected="true"><span class="k">1</span>Flights</button>
+      <button role="tab" id="tab-money" aria-controls="panel-money" aria-selected="false" tabindex="-1"><span class="k">2</span>Money</button>
+      <button role="tab" id="tab-agency" aria-controls="panel-agency" aria-selected="false" tabindex="-1"><span class="k">3</span>Agencies &amp; pilot</button>
+    </div>
+
+    <!-- ===== Flights ===== -->
+    <section role="tabpanel" id="panel-flights" aria-labelledby="tab-flights" class="stack">
+      <div class="card">
+        <div class="hm-head">
+          <div>
+            <h3 id="hmTitle">Every flight, every day</h3>
+            <p class="sub" id="hmSub">Each square is one flight-day. Hover for details, click to open it.</p>
+          </div>
+          <div class="legend" id="hmLegend"></div>
+        </div>
+        <span class="proxy-note">ⓘ The sample data only has <b>final</b> load factors, so zones here use final LF as a proxy for LF at the time of booking.</span>
+        <div class="heatmap" id="heatmap" role="grid" aria-label="Load factor heat map: rows are flights, columns are travel dates. Use arrow keys to move, Enter to open."></div>
+        <div class="zone-tiles" id="zoneTiles"></div>
+      </div>
+      <div class="card" id="detail" aria-live="polite">
+        <div class="detail-head">
+          <div><h3 id="dTitle">Select a flight-day</h3><div class="detail-line" id="dLine"></div></div>
+          <span id="dBadge"></span>
+        </div>
+        <svg class="plane" id="plane" viewBox="0 0 760 180" role="img" aria-labelledby="dLine"></svg>
+        <div class="seat-legend">
+          <span><i class="sw" id="lgSold"></i>Sold seat (zone colour)</span>
+          <span><svg width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#52514e"/><circle cx="8" cy="8" r="3" fill="#fff"/></svg>Sold by an agency (commissionable)</span>
+          <span><i class="sw" style="border-color:#c9c8c2;background:#fff"></i>Empty seat</span>
+        </div>
+        <dl class="kv">
+          <div><dt>Seats sold</dt><dd id="dSold">—</dd></div>
+          <div><dt>Commissionable tickets</dt><dd id="dComm">—</dd></div>
+          <div><dt>Commission at flat 3%</dt><dd id="dFlat">—</dd></div>
+          <div><dt>Commission, tiered</dt><dd id="dTier">—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===== Money ===== -->
+    <section role="tabpanel" id="panel-money" aria-labelledby="tab-money" class="stack" hidden>
+      <div class="money-cards">
+        <div class="mcard cur">
+          <h3><i class="sw" style="background:var(--current);border-color:var(--current)"></i>Current model: flat 3%</h3>
+          <div class="label">Total commission cost</div>
+          <div class="hero" id="mCurTotal">—</div>
+          <div style="margin-top:.8rem">
+            <div class="row"><span>Net financial impact vs today</span><b>$0 <small style="color:var(--ink2);font-weight:600">(baseline)</small></b></div>
+            <div class="row"><span>Extra tickets created</span><b>0</b></div>
+            <div class="row"><span>Break-even tickets</span><b>—</b></div>
+            <div class="row"><span>Cost test</span><span class="test na">— Not applicable</span></div>
+          </div>
+          <p class="note">Pays the same 3% on a full flight as on an empty one.</p>
+        </div>
+        <div class="mcard new">
+          <h3><i class="sw" style="background:var(--tiered);border-color:var(--tiered)"></i>Tiered model: Green / Amber / Red</h3>
+          <div class="grid2" style="gap:.8rem">
+            <div><div class="label">Total commission cost</div><div class="hero" id="mNewTotal">—</div></div>
+            <div><div class="label">Net financial impact vs today</div><div class="hero" id="mNet">—</div></div>
+          </div>
+          <div style="margin-top:.8rem">
+            <div class="row"><span>Commission on today's bookings</span><b id="mExisting">—</b></div>
+            <div class="row"><span>+ Commission on extra tickets</span><b id="mIncComm">—</b></div>
+            <div class="row"><span>Extra tickets created <small style="color:var(--ink2)" id="mIncNote"></small></span><b id="mInc">—</b></div>
+            <div class="row"><span>Break-even: tickets for net impact ≥ $0</span><b id="mBeA">—</b></div>
+            <div class="row"><span>Break-even: tickets for extra revenue to cover extra commission</span><b id="mBeB">—</b></div>
+            <div class="row"><span>Cost test <small style="color:var(--ink2)" id="mTestNote"></small></span><span id="mTest" class="test na">—</span></div>
+          </div>
+          <p class="note" id="mFlatNote"></p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Commission on today's bookings, by zone</h3>
+          <p class="sub">Same tickets, no change in behaviour.</p>
+          <div class="chart-legend"><span><i style="background:var(--current)"></i>Flat 3%</span><span><i style="background:var(--tiered)"></i>Tiered</span></div>
+          <div class="bars" id="zoneBars" role="img" aria-label="Commission by zone, flat versus tiered"></div>
+          <div class="bars-x" id="zoneBarsX"></div>
+        </div>
+        <div class="card">
+          <h3>Where the net impact comes from</h3>
+          <p class="sub">From extra-ticket revenue to net impact vs today.</p>
+          <div class="wf" id="wf" role="img" aria-label="Net impact waterfall"></div>
+          <div class="wf-x" id="wfX"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Sensitivity: what if agencies respond less, or just move sales between flights?</h3>
+        <p class="sub" id="sensSub">Net impact vs today. Rows: extra sales on Green flights (Amber keeps its ratio to Green). Columns: share of extra tickets that only moved from other flights.</p>
+        <table class="sens" id="sens"></table>
+        <p class="note" id="sensNote"></p>
+      </div>
+    </section>
+
+    <!-- ===== Agencies & pilot ===== -->
+    <section role="tabpanel" id="panel-agency" aria-labelledby="tab-agency" class="stack" hidden>
+      <div class="desk" aria-label="Mock agent booking screen">
+        <div class="desk-top">
+          <b>Demo Travel · Agent desk</b>
+          <label>Departures from <select id="deskDate" aria-label="Show departures from date"></select></label>
+        </div>
+        <div id="deskRows"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Agency winners and losers</h3>
+          <p class="sub" id="archSub">Commission change for an agency selling $100,000 of commissionable tickets, by where it sells.</p>
+          <div class="arch" id="arch"></div>
+        </div>
+        <div class="card">
+          <h3>Cliff effects at the zone lines</h3>
+          <p class="sub">The zone applies to the whole flight, so one extra ticket can cut agents' commission on every seat.</p>
+          <div id="cliffs"></div>
+          <p class="note">Mitigation: lock the zone 21 days before departure (not daily), pay only at ticket issue (not seat hold), and add an optional ±2-point buffer around each line.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pilot plan</h3>
+        <p class="sub" id="pilotSub"></p>
+        <div class="pilot-top">
+          <div class="grpbox"><div class="t">Pilot: tiered commission</div><div class="f" id="pPilot">—</div><div class="note" id="pPilotNote"></div></div>
+          <div class="grpbox"><div class="t">Control: stays on flat 3%</div><div class="f" id="pCtrl">—</div><div class="note" id="pCtrlNote"></div></div>
+          <div class="dur"><small>Suggested duration</small><div class="w" id="pWeeks">—</div><small id="pWeeksNote"></small></div>
+        </div>
+        <table class="kpi" id="pKpi"></table>
+        <p class="note" id="pNote"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer id="footer" aria-label="Data check"></footer>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+<div id="drop" aria-hidden="true">Drop the Excel / CSV / JSON file to replace the data</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="dataset" type="application/json">__DATA__</script>
+<script id="engine">
+__ENGINE__
+</script>
+<script id="app">
+__APP__
+</script>
+</body>
+</html>
