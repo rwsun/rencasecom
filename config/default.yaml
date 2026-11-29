@@ -1,0 +1,105 @@
+# Default configuration for the Green / Amber / Red commission engine.
+# Every business assumption lives here; the code has no hard-coded rates.
+# Load with commission_engine.config.load_config("config/default.yaml").
+
+capacity: 250                     # seats per flight (LF = tickets / capacity)
+flat_rate: 0.03                   # current model: flat 3% on commissionable revenue
+
+# ---------------------------------------------------------------------------
+# Rate table. kind = "tiers" (step function) or "sliding" (linear interpolation
+# between `points`). Tiers are always needed: they name the zones used for
+# reporting and for uplift-by-zone. min_lf is an inclusive lower bound.
+# Add/remove tiers freely - nothing in the code assumes three.
+# ---------------------------------------------------------------------------
+rate_table:
+  name: base_5_2.5_1
+  kind: tiers
+  tiers:
+    - {name: GREEN, min_lf: 0.00, rate: 0.050}
+    - {name: AMBER, min_lf: 0.70, rate: 0.025}
+    - {name: RED,   min_lf: 0.80, rate: 0.010}
+
+# Zone basis:
+#   final           - final LF (the only thing the sample data supports; a proxy
+#                     for LF at time of booking)
+#   forecast        - forecast LF locked `forecast_lock_days` before departure
+#                     (needs a forecast table: flight_number, travel_date, forecast_lf)
+#   historical_peak - flights whose historical peak LF > threshold start in the
+#                     top (most restrictive) tier (needs flight_number, peak_lf)
+zone_mode:
+  mode: final
+  forecast_lock_days: 21
+  historical_peak_threshold: 0.85
+  fallback_to_final_if_missing: false   # true = warn and use final LF instead of erroring
+
+settlement:
+  zone_lock: forecast_date        # forecast_date | daily  (anti-gaming: lock zone once)
+  commission_lock: issuance       # issuance | hold        (commission only on issued tickets)
+  hysteresis_points: 0.0          # e.g. 0.02 = +/-2 LF points around each boundary
+
+financials:
+  uplift_by_zone: {GREEN: 0.20, AMBER: 0.05, RED: 0.00}   # incremental commissionable tickets
+  fare_by_zone: null              # null = average commissionable fare in that zone
+  variable_cost_per_pax: 60.0
+  cannibalisation_share: 0.0      # share of "incremental" tickets displaced from other flights
+  cap_uplift_at_available_seats: true
+  reclassify_after_uplift: false  # true = recompute LF/zone including incremental tickets
+
+sensitivity:
+  uplift_levels: [0.0, 0.05, 0.10, 0.20, 0.30]
+  cannibalisation_levels: [0.0, 0.25, 0.50]
+  # scale_profile: the level is the top-tier-rate zone's (GREEN) uplift; other
+  #                zones keep their ratio from uplift_by_zone (AMBER = 1/4, RED = 0)
+  # uniform:       every zone gets the same uplift
+  uplift_mode: scale_profile
+  rate_variants:
+    - name: base_5_2.5_1
+      kind: tiers
+      tiers:
+        - {name: GREEN, min_lf: 0.00, rate: 0.050}
+        - {name: AMBER, min_lf: 0.70, rate: 0.025}
+        - {name: RED,   min_lf: 0.80, rate: 0.010}
+    - name: lean_4_2_1
+      kind: tiers
+      tiers:
+        - {name: GREEN, min_lf: 0.00, rate: 0.040}
+        - {name: AMBER, min_lf: 0.70, rate: 0.020}
+        - {name: RED,   min_lf: 0.80, rate: 0.010}
+    - name: steep_6_3_0
+      kind: tiers
+      tiers:
+        - {name: GREEN, min_lf: 0.00, rate: 0.060}
+        - {name: AMBER, min_lf: 0.70, rate: 0.030}
+        - {name: RED,   min_lf: 0.80, rate: 0.000}
+    - name: sliding_5_to_1
+      kind: sliding
+      tiers:
+        - {name: GREEN, min_lf: 0.00, rate: 0.050}
+        - {name: AMBER, min_lf: 0.70, rate: 0.025}
+        - {name: RED,   min_lf: 0.80, rate: 0.010}
+      points: [[0.0, 0.05], [0.60, 0.05], [0.90, 0.01], [1.0, 0.01]]
+    - name: four_tier
+      kind: tiers
+      tiers:
+        - {name: GREEN, min_lf: 0.00, rate: 0.060}
+        - {name: LIGHT_GREEN, min_lf: 0.55, rate: 0.045}
+        - {name: AMBER, min_lf: 0.70, rate: 0.025}
+        - {name: RED,   min_lf: 0.80, rate: 0.010}
+
+agency:
+  annual_commissionable_revenue: 100000.0   # per archetype, for $ illustrations
+  archetypes:                               # share of commissionable revenue by zone
+    green_focused: {GREEN: 0.80, AMBER: 0.15, RED: 0.05}
+    red_focused:   {GREEN: 0.05, AMBER: 0.15, RED: 0.80}
+    mixed: actual                           # "actual" = mirror the data's zone mix
+  cliff_window_points: 0.05                 # compare flights within +/-5 LF points of a boundary
+  bunching_window_points: 0.02
+  bunching_ratio_flag: 1.5                  # flag if just-below count > 1.5x just-above
+
+pilot:
+  pilot_share: 0.5
+  seed: 42
+  alpha: 0.05
+  power: 0.80
+  mde: 0.10                                 # minimum detectable relative change in KPI
+  primary_kpi: comm_tickets
